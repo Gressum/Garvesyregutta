@@ -122,6 +122,12 @@ input,select{font-family:'Source Sans 3',sans-serif}
 .par-bot{font-size:13px;color:#a85454;margin-top:4px;font-weight:600}
 .par-unntak{font-size:13px;color:#6a8a5a;margin-top:2px;font-style:italic}
 .par-block{margin-bottom:16px}
+.vkk-grid{display:flex;justify-content:center;gap:32px;margin-top:20px;flex-wrap:wrap}
+.vkk-item{text-align:center;background:rgba(45,21,32,0.4);border:1px solid rgba(114,47,55,0.2);border-radius:12px;padding:20px 24px 16px}
+.vkk-item img{width:110px;height:150px;object-fit:contain}
+.vkk-label{font-family:'Playfair Display',serif;font-size:17px;color:#c9a84c;margin-top:10px;font-weight:700}
+.vkk-beats{font-size:13px;color:#6a8a5a;margin-top:4px;font-weight:600}
+.vkk-info{margin-top:20px;font-size:14px;color:#b8a898;line-height:1.8;text-align:center}
 
 .add-btn{background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.4);color:#c9a84c;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:600}
 .add-form{background:rgba(45,21,32,0.4);border:1px solid rgba(114,47,55,0.3);border-radius:10px;padding:24px;margin-bottom:24px;display:none}
@@ -461,6 +467,15 @@ function renderVedtekter(){
       if(s.bot)h+=`<p class="par-bot">Bøtesats: ${esc(s.bot)}</p>`;
       if(s.unntak)h+=`<p class="par-unntak">Unntak: ${esc(s.unntak)}</p>`;
       h+=`</div>`;
+    });
+    if(ki===VEDTEKTER.length-1){
+      h+=`<div class="vkk-grid">`;
+      h+=`<div class="vkk-item"><img src="Vin.png" alt="Vin"><div class="vkk-label">Vin</div><div class="vkk-beats">✓ Slår karaffel</div></div>`;
+      h+=`<div class="vkk-item"><img src="Kork.png" alt="Kork"><div class="vkk-label">Kork</div><div class="vkk-beats">✓ Slår vin</div></div>`;
+      h+=`<div class="vkk-item"><img src="Karaffel.png" alt="Karaffel"><div class="vkk-label">Karaffel</div><div class="vkk-beats">✓ Slår kork</div></div>`;
+      h+=`</div>`;
+      h+=`<div class="vkk-info">Vin → Karaffel → Kork → Vin<br><span style="color:#8a7a6a;font-size:12px">Brukes ved tvister som er umulig å løse</span></div>`;
+    }
     });
     h+=`</div>`;
   });
