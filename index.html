@@ -31,7 +31,6 @@ input,select{font-family:'Source Sans 3',sans-serif}
   .hero-title{font-size:36px!important}
   .ev-grid{grid-template-columns:1fr!important}
   .mem-grid{grid-template-columns:1fr 1fr!important}
-  .detail-grid{grid-template-columns:1fr!important}
 }
 
 .hero{background:linear-gradient(135deg,#1a0e0a 0%,#2d1520 40%,#1a0e0a 100%);padding:80px 24px;text-align:center;border-bottom:1px solid rgba(114,47,55,0.2)}
@@ -45,6 +44,7 @@ input,select{font-family:'Source Sans 3',sans-serif}
 .year-title{font-family:'Playfair Display',serif;font-size:22px;color:#c9a84c;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid rgba(201,168,76,0.2)}
 
 .ev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.ev-wrap.expanded{grid-column:1/-1}
 .ev-card{background:rgba(45,21,32,0.4);border:1px solid rgba(114,47,55,0.2);border-radius:10px;padding:20px 16px;position:relative;cursor:pointer;transition:background 0.2s, border-color 0.2s, opacity 0.2s}
 .ev-card.done{opacity:0.55;background:rgba(30,20,15,0.5);border-color:rgba(106,138,90,0.2)}
 .ev-card.current{border-color:rgba(201,168,76,0.5);box-shadow:0 0 20px rgba(201,168,76,0.08)}
@@ -64,7 +64,8 @@ input,select{font-family:'Source Sans 3',sans-serif}
 
 .ev-panel{background:rgba(30,14,20,0.7);border:1px solid rgba(114,47,55,0.2);border-top:1px solid rgba(114,47,55,0.1);border-radius:0 0 10px 10px;padding:16px;display:none}
 .ev-panel.open{display:block}
-.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.detail-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+@media(max-width:680px){.detail-grid{grid-template-columns:1fr 1fr!important}}
 .detail-field{display:flex;flex-direction:column;gap:3px}
 .detail-label{font-size:11px;color:#8a7a6a;text-transform:uppercase;letter-spacing:1px;font-weight:600}
 .detail-input{background:rgba(15,10,7,0.5);border:1px solid rgba(114,47,55,0.25);border-radius:6px;padding:8px 10px;color:#f5e6d3;font-size:13px;outline:none;width:100%}
@@ -395,7 +396,7 @@ function renderHjem(){
       const neiC=Object.values(evR).filter(v=>v==="nei").length;
       const det=eventDetails[ev.id]||{};
       let cls="ev-card";if(isDone)cls+=" done";if(isCur)cls+=" current";if(isOpen)cls+=" expanded";
-      h+=`<div><div class="${cls}" onclick="toggleExpanded('${ev.id}')">`;
+      h+=`<div class="ev-wrap${isOpen?' expanded':''}"><div class="${cls}" onclick="toggleExpanded('${ev.id}')">`;
       if(isCur)h+=`<div class="badge badge-next">Neste</div>`;
       if(isDone)h+=`<div class="badge badge-done">Avholdt</div>`;
       h+=`<div class="ev-q">${baseEv.q}</div><div class="ev-host">${esc(ev.host)}</div>`;
