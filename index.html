@@ -529,120 +529,65 @@ function renderViner(){
   document.getElementById("page-viner").innerHTML=h;
 }
 
+let openGuide=null;
+function toggleGuide(i){openGuide=openGuide===i?null:i;renderVinguide()}
+
 function renderVinguide(){
+  const sections=[
+    {title:"Hurtigstart",content:function(){
+      let c=`<div style="overflow-x:auto"><table class="guide-table"><tr><th>Type</th><th>Servering</th><th>Lufting</th><th>Passer til</th></tr>`;
+      [["Musserende","6-8 °C","Normalt ingen","Aperitiff, skalldyr, snacks"],
+      ["Lett hvit","8-10 °C","5-10 min","Fisk, salater, geitost"],
+      ["Fyldig hvit","10-12 °C","10-20 min","Kylling, kremet saus, lyst kjøtt"],
+      ["Rosé","8-10 °C","5 min","Sommermat, spekemat, grill"],
+      ["Lett rød","12-14 °C","15-30 min","Fugl, svin, pasta, charcuterie"],
+      ["Middels rød","15-17 °C","30-60 min","Pizza, lam, storfe, gryter"],
+      ["Kraftig rød","16-18 °C","1-2 timer","Biff, vilt, harde oster"],
+      ["Dessertvin","8-12 °C","Normalt ingen","Blåmuggost, desserter, frukt"]
+      ].forEach(r=>{c+=`<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`});
+      return c+`</table></div>`}},
+    {title:"Hva vin egentlig er",content:()=>`<p>Vin er gjæret druesaft. Små forskjeller i drue, klima, jord, modning, gjæring, eik og lagring gir svært ulike uttrykk.</p><p>Tenk på vin langs <strong>fem akser: sødme, syre, tannin, alkohol og kropp</strong>. Når du skjønner disse fem, blir både kjøp og matparing langt enklere.</p><p>Rødvin får farge og tannin fra skallkontakt. Hvitvin lages uten lang skallkontakt. Rosé er en mellomting. Musserende får bobler ved at CO₂ bevares eller dannes i en ny gjæring.</p>`},
+    {title:"Hvordan smake vin",content:()=>`<p>Bruk rekkefølgen: <strong>se, lukt, smak, vurder avslutning</strong>. Se etter intensitet og viskositet. Lukt etter frukt, blomster, krydder, urter, fat, jordlige toner eller modenhet.</p><p>Et godt spørsmål er ikke "liker jeg denne?", men <strong>"hva prøver denne vinen å være, og lykkes den?"</strong></p><p>Vanlige aromaord: sitrus, grønt eple, pære, steinfrukt, tropisk frukt, røde bær, mørke bær, pepper, vanilje, smør, toast, lær, sopp, tobakk, mineralitet.</p>`},
+    {title:"Oppbevaring",content:()=>`<p>Vin liker <strong>mørke, stabil temperatur, moderat luftfuktighet og minst mulig vibrasjon</strong>. Den største fienden er store temperatursvingninger over tid.</p><p>For lengre lagring er 10-14 °C ideelt. Et mørkt skap med stabil temperatur er bedre enn kjøkkenbenk eller vinduskarm.</p><p>Flasker med naturkork bør ligge horisontalt. Skrukork trenger ikke ligge.</p><div class="guide-tip">80-90% av vin som selges er laget for å drikkes relativt ung, ikke for tiår i kjeller.</div>`},
+    {title:"Holdbarhet etter åpning",content:function(){
+      let c=`<div style="overflow-x:auto"><table class="guide-table"><tr><th>Type</th><th>Holdbarhet</th></tr>`;
+      [["Musserende","Best samme dag, 1-3 dager med champagnekork"],["Lett hvit / rosé","2-4 dager i kjøleskap"],["Fyldig hvit","2-4 dager, noen ganger lenger"],["Lett rød","2-3 dager, gjerne i kjøleskap"],["Kraftig rød","3-5 dager. Kan smake bedre dag 2"],["Søtvin / portvin","Flere dager til uker"]].forEach(r=>{
+        c+=`<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td></tr>`});
+      return c+`</table></div>`}},
+    {title:"Serveringstemperatur",content:()=>`<p>For varm vin virker slapp og alkoholpreget. For kald vin virker lukket og hard.</p><div class="guide-tip"><strong>Praktisk regel:</strong> Rødvin skal sjelden ha ekte romtemperatur i moderne hjem. Hvite viner bør få noen minutter ut av kjøleskapet. Bedre litt for kald enn litt for varm - vinen stiger raskt i glasset.</div>`},
+    {title:"Lufting",content:()=>`<p><strong>Lett rød:</strong> 15-30 min. <strong>Middels rød:</strong> 30-60 min. <strong>Kraftig ung rød:</strong> 1-2 timer. Hvit og musserende trenger normalt lite lufting.</p><p>Ung Barolo, Cabernet Sauvignon, Syrah og Rioja Reserva/Gran Reserva kan ofte blomstre med god lufting.</p><div class="guide-tip">Smak vinen ved åpning, så igjen etter 15, 30 og 60 minutter. Bruk lufting som et verktøy, ikke et rituale.</div>`},
+    {title:"Glass og servering",content:()=>`<ul class="guide-list"><li>Bruk rene, luktfrie glass. Oppvaskmiddelrest ødelegger bobler og aroma.</li><li>Hold glasset i stetten - det holder temperaturen stabil.</li><li>Fyll omtrent en tredel for bedre duft og sirkulasjon.</li><li>Server fra lett til kraftig, tørr til søt, ung til gammel.</li></ul>`},
+    {title:"Mat og vin",content:()=>`<p><strong>Balanse er nøkkelen.</strong> Lett mat med tung vin gjør vinen brutal. Tung mat med lett vin gjør vinen anonym.</p><ul class="guide-list"><li><strong>Syre</strong> i vin fungerer fantastisk til fet eller salt mat.</li><li><strong>Tannin</strong> fungerer godt til protein og fett, men dårlig til sterk chili.</li><li><strong>Sødme</strong> i maten kan gjøre tørr vin hardere - prøv fruktig vin til asiatisk mat.</li><li><strong>Sausen betyr ofte mer enn proteinet.</strong></li></ul>`},
+    {title:"Mat- og vinmatrise",content:function(){
+      let c=`<div style="overflow-x:auto"><table class="guide-table"><tr><th>Mat</th><th>Trygt valg</th><th>Vil imponere</th><th>Unngå</th></tr>`;
+      [["Skalldyr","Brut musserende","Champagne / Chablis","Tung eiket rødvin"],
+      ["Hvit fisk","Sauvignon Blanc","Hvit Burgund","Overmoden, alkoholsterk"],
+      ["Laks","Pinot Noir","Fatpreget Chardonnay","Meget tannisk rødvin"],
+      ["Kylling","Chardonnay","Pinot Noir, kjølig klima","For søt vin"],
+      ["Svin","Riesling","Barbera / Chianti","Svært fatpreget Cabernet"],
+      ["Biff","Cabernet Sauvignon","Nebbiolo / moden Bordeaux","Svak, tynn hvitvin"],
+      ["Lam","Syrah","Rioja Reserva","Lett aromatisk hvit"],
+      ["Asiatisk sterkt","Halvtørr Riesling","Gewürztraminer","Høy alkohol + tannin"],
+      ["Tomatbasert pasta","Chianti","Etna Rosso","Lavsyrlig rødvin"],
+      ["Blåmuggost","Sauternes","Portvin / Tokaji","Tørr tannisk rød"]
+      ].forEach(r=>{c+=`<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td style="color:#a85454">${r[3]}</td></tr>`});
+      return c+`</table></div>`}},
+    {title:"Klassiske feil å unngå",content:()=>`<ul class="guide-list"><li>Ikke server rødvin ved 22 °C fordi noen har sagt "romtemperatur".</li><li>Ikke iskjøl hvite så mye at aromaene forsvinner.</li><li>Ikke dekanter gammel moden vin for aggressivt.</li><li>Ikke velg vin bare etter drue - produsent, område og årgang betyr mye.</li><li>Ikke anta at dyrere alltid betyr bedre til maten.</li><li>Ikke lagre vanlige flasker i årevis uten plan.</li></ul>`},
+    {title:"Tips for vinklubb",content:()=>`<p>Ha alltid noen tydelige stiler tilgjengelig: frisk musserende, syrlig hvit, fyldigere hvit, saftig lett rød, strukturert rød og søtvin til ost/dessert.</p><p>Lag smakinger rundt kontraster: gammel vs. ny verden, stål vs. fat, kjølig vs. varmt klima, samme drue fra ulike regioner.</p><div class="guide-tip"><strong>Smakeskjema:</strong> Utseende, nese, smak, struktur, lengde, matvennlighet, prisverdi - og om du ville kjøpt den igjen.</div>`},
+    {title:"Bygg kunnskap raskt",content:()=>`<p><strong>Lær disse druene først:</strong> Riesling, Sauvignon Blanc, Chardonnay, Chenin Blanc, Pinot Noir, Cabernet Sauvignon, Syrah, Nebbiolo og Sangiovese.</p><p><strong>Nøkkelområder:</strong> Champagne, Chablis, Bourgogne, Mosel, Loire, Rioja, Piemonte, Toscana, Bordeaux, Rhône, Napa, Marlborough og Etna.</p><p>Tenk alltid i stil før prestisje: frisk eller rik, floral eller jordlig, lett eller strukturert.</p>`},
+  ];
+
   let h=`<section class="section">`;
-  h+=`<h2 class="sec-title">Vinguide</h2><p class="sec-sub">Alt som er verdt å vite om vin</p>`;
-  h+=`<div class="guide-hero"><p>Praktisk håndbok for kjøp, lagring, servering, matparing og bruk i vinklubb</p></div>`;
+  h+=`<h2 class="sec-title">Vinguide</h2><p class="sec-sub">Alt som er verdt å vite om vin — trykk for å utvide</p>`;
 
-  // Quick reference table
-  h+=`<div class="guide-section"><h3>Hurtigstart</h3>`;
-  h+=`<div style="overflow-x:auto"><table class="guide-table"><tr><th>Type</th><th>Servering</th><th>Lufting</th><th>Passer til</th></tr>`;
-  const qt=[
-    ["Musserende","6-8 °C","Normalt ingen","Aperitiff, skalldyr, snacks"],
-    ["Lett hvit","8-10 °C","5-10 min","Fisk, salater, geitost"],
-    ["Fyldig hvit","10-12 °C","10-20 min","Kylling, kremet saus, lyst kjøtt"],
-    ["Rosé","8-10 °C","5 min","Sommermat, spekemat, grill"],
-    ["Lett rød","12-14 °C","15-30 min","Fugl, svin, pasta, charcuterie"],
-    ["Middels rød","15-17 °C","30-60 min","Pizza, lam, storfe, gryter"],
-    ["Kraftig rød","16-18 °C","1-2 timer","Biff, vilt, harde oster"],
-    ["Dessertvin","8-12 °C","Normalt ingen","Blåmuggost, desserter, frukt"],
-  ];
-  qt.forEach(r=>{h+=`<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`});
-  h+=`</table></div></div>`;
-
-  // Sections
-  h+=`<div class="guide-section"><h3>1. Hva vin egentlig er</h3>`;
-  h+=`<p>Vin er gjæret druesaft. Små forskjeller i drue, klima, jord, modning, gjæring, eik og lagring gir svært ulike uttrykk.</p>`;
-  h+=`<p>Tenk på vin langs <strong>fem akser: sødme, syre, tannin, alkohol og kropp</strong>. Når du skjønner disse fem, blir både kjøp og matparing langt enklere.</p>`;
-  h+=`<p>Rødvin får farge og tannin fra skallkontakt. Hvitvin lages uten lang skallkontakt. Rosé er en mellomting. Musserende får bobler ved at CO₂ bevares eller dannes i en ny gjæring.</p></div>`;
-
-  h+=`<div class="guide-section"><h3>2. Hvordan smake vin</h3>`;
-  h+=`<p>Bruk rekkefølgen: <strong>se, lukt, smak, vurder avslutning</strong>. Se etter intensitet og viskositet. Lukt etter frukt, blomster, krydder, urter, fat, jordlige toner eller modenhet.</p>`;
-  h+=`<p>Et godt spørsmål er ikke "liker jeg denne?", men <strong>"hva prøver denne vinen å være, og lykkes den?"</strong></p>`;
-  h+=`<p>Vanlige aromaord: sitrus, grønt eple, pære, steinfrukt, tropisk frukt, røde bær, mørke bær, pepper, vanilje, smør, toast, lær, sopp, tobakk, mineralitet.</p></div>`;
-
-  h+=`<div class="guide-section"><h3>3. Oppbevaring</h3>`;
-  h+=`<p>Vin liker <strong>mørke, stabil temperatur, moderat luftfuktighet og minst mulig vibrasjon</strong>. Den største fienden er store temperatursvingninger over tid.</p>`;
-  h+=`<p>For lengre lagring er 10-14 °C ideelt. Et mørkt skap med stabil temperatur er bedre enn kjøkkenbenk eller vinduskarm.</p>`;
-  h+=`<p>Flasker med naturkork bør ligge horisontalt. Skrukork trenger ikke ligge.</p>`;
-  h+=`<div class="guide-tip">80-90% av vin som selges er laget for å drikkes relativt ung, ikke for tiår i kjeller. Kjøp ikke alt for lagring bare fordi det føles "riktig".</div></div>`;
-
-  h+=`<div class="guide-section"><h3>4. Holdbarhet etter åpning</h3>`;
-  h+=`<div style="overflow-x:auto"><table class="guide-table"><tr><th>Type</th><th>Holdbarhet</th></tr>`;
-  [["Musserende","Best samme dag, 1-3 dager med champagnekork"],["Lett hvit / rosé","2-4 dager i kjøleskap"],["Fyldig hvit","2-4 dager, noen ganger lenger"],["Lett rød","2-3 dager, gjerne i kjøleskap"],["Kraftig rød","3-5 dager. Kan smake bedre dag 2"],["Søtvin / portvin","Flere dager til uker"]].forEach(r=>{
-    h+=`<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td></tr>`;
+  sections.forEach((s,i)=>{
+    h+=`<button class="kap-btn" onclick="toggleGuide(${i})"><span>${s.title}</span><span style="transform:${openGuide===i?'rotate(180deg)':'none'};transition:0.3s;font-size:18px">▼</span></button>`;
+    h+=`<div class="kap-body${openGuide===i?' open':''}" style="border-left-color:rgba(114,47,55,0.3)">${typeof s.content==='function'?s.content():s.content}</div>`;
   });
-  h+=`</table></div></div>`;
 
-  h+=`<div class="guide-section"><h3>5. Serveringstemperatur</h3>`;
-  h+=`<p>For varm vin virker slapp og alkoholpreget. For kald vin virker lukket og hard.</p>`;
-  h+=`<div class="guide-tip"><strong>Praktisk regel:</strong> Rødvin skal sjelden ha ekte romtemperatur i moderne hjem. Hvite viner bør få noen minutter ut av kjøleskapet. Bedre litt for kald enn litt for varm - vinen stiger raskt i glasset.</div></div>`;
-
-  h+=`<div class="guide-section"><h3>6. Lufting</h3>`;
-  h+=`<p><strong>Lett rød:</strong> 15-30 min. <strong>Middels rød:</strong> 30-60 min. <strong>Kraftig ung rød:</strong> 1-2 timer. Hvit og musserende trenger normalt lite lufting.</p>`;
-  h+=`<p>Ung Barolo, Cabernet Sauvignon, Syrah og Rioja Reserva/Gran Reserva kan ofte blomstre med god lufting.</p>`;
-  h+=`<div class="guide-tip">Den beste regelen: smak vinen ved åpning, så igjen etter 15, 30 og 60 minutter. Bruk lufting som et verktøy, ikke et rituale.</div></div>`;
-
-  h+=`<div class="guide-section"><h3>7. Glass og servering</h3>`;
-  h+=`<ul class="guide-list">`;
-  h+=`<li>Bruk rene, luktfrie glass. Oppvaskmiddelrest ødelegger bobler og aroma.</li>`;
-  h+=`<li>Hold glasset i stetten - det holder temperaturen stabil.</li>`;
-  h+=`<li>Fyll omtrent en tredel for bedre duft og sirkulasjon.</li>`;
-  h+=`<li>Server fra lett til kraftig, tørr til søt, ung til gammel.</li>`;
-  h+=`</ul></div>`;
-
-  h+=`<div class="guide-section"><h3>8. Mat og vin: den enkle logikken</h3>`;
-  h+=`<p><strong>Balanse er nøkkelen.</strong> Lett mat med tung vin kan gjøre vinen brutal. Tung mat med lett vin gjør vinen anonym.</p>`;
-  h+=`<ul class="guide-list">`;
-  h+=`<li><strong>Syre</strong> i vin fungerer fantastisk til fet eller salt mat.</li>`;
-  h+=`<li><strong>Tannin</strong> fungerer godt til protein og fett, men dårlig til sterk chili.</li>`;
-  h+=`<li><strong>Sødme</strong> i maten kan gjøre tørr vin hardere - prøv fruktig vin til asiatisk mat.</li>`;
-  h+=`<li><strong>Sausen betyr ofte mer enn proteinet.</strong></li>`;
-  h+=`</ul></div>`;
-
-  // Food pairing matrix
-  h+=`<div class="guide-section"><h3>9. Mat- og vinmatrise</h3>`;
-  h+=`<div style="overflow-x:auto"><table class="guide-table"><tr><th>Mat</th><th>Trygt valg</th><th>Vil imponere</th><th>Unngå</th></tr>`;
-  const fp=[
-    ["Skalldyr","Brut musserende","Champagne / Chablis","Tung eiket rødvin"],
-    ["Hvit fisk","Sauvignon Blanc","Hvit Burgund","Overmoden, alkoholsterk"],
-    ["Laks","Pinot Noir","Fatpreget Chardonnay","Meget tannisk rødvin"],
-    ["Kylling","Chardonnay","Pinot Noir, kjølig klima","For søt vin"],
-    ["Svin","Riesling","Barbera / Chianti","Svært fatpreget Cabernet"],
-    ["Biff","Cabernet Sauvignon","Nebbiolo / moden Bordeaux","Svak, tynn hvitvin"],
-    ["Lam","Syrah","Rioja Reserva","Lett aromatisk hvit"],
-    ["Asiatisk sterkt","Halvtørr Riesling","Gewürztraminer","Høy alkohol + tannin"],
-    ["Tomatbasert pasta","Chianti","Etna Rosso","Lavsyrlig rødvin"],
-    ["Blåmuggost","Sauternes","Portvin / Tokaji","Tørr tannisk rød"],
-  ];
-  fp.forEach(r=>{h+=`<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td style="color:#a85454">${r[3]}</td></tr>`});
-  h+=`</table></div></div>`;
-
-  h+=`<div class="guide-section"><h3>10. Klassiske feil å unngå</h3>`;
-  h+=`<ul class="guide-list">`;
-  h+=`<li>Ikke server rødvin ved 22 °C fordi noen har sagt "romtemperatur".</li>`;
-  h+=`<li>Ikke iskjøl hvite så mye at aromaene forsvinner.</li>`;
-  h+=`<li>Ikke dekanter gammel moden vin for aggressivt.</li>`;
-  h+=`<li>Ikke velg vin bare etter drue - produsent, område og årgang betyr mye.</li>`;
-  h+=`<li>Ikke anta at dyrere alltid betyr bedre til maten.</li>`;
-  h+=`<li>Ikke lagre vanlige flasker i årevis uten plan.</li>`;
-  h+=`</ul></div>`;
-
-  h+=`<div class="guide-section"><h3>11. Tips for vinklubb</h3>`;
-  h+=`<p>Ha alltid noen tydelige stiler tilgjengelig: frisk musserende, syrlig hvit, fyldigere hvit, saftig lett rød, strukturert rød og søtvin til ost/dessert.</p>`;
-  h+=`<p>Lag smakinger rundt kontraster: gammel vs. ny verden, stål vs. fat, kjølig vs. varmt klima, samme drue fra ulike regioner, eller samme vin dag 1 vs. dag 2.</p>`;
-  h+=`<div class="guide-tip"><strong>Smakeskjema:</strong> Utseende, nese, smak, struktur, lengde, matvennlighet, prisverdi - og om du ville kjøpt den igjen.</div></div>`;
-
-  h+=`<div class="guide-section"><h3>12. Bygg kunnskap raskt</h3>`;
-  h+=`<p><strong>Lær disse druene først:</strong> Riesling, Sauvignon Blanc, Chardonnay, Chenin Blanc, Pinot Noir, Cabernet Sauvignon, Syrah, Nebbiolo og Sangiovese.</p>`;
-  h+=`<p><strong>Nøkkelområder:</strong> Champagne, Chablis, Bourgogne, Mosel, Loire, Rioja, Piemonte, Toscana, Bordeaux, Rhône, Napa, Marlborough og Etna.</p>`;
-  h+=`<p>Tenk alltid i stil før prestisje: frisk eller rik, floral eller jordlig, lett eller strukturert, uten fat eller med fat.</p></div>`;
-
-  // Golden rule
-  h+=`<div class="guide-tip" style="text-align:center;font-size:16px;padding:28px;margin-top:32px">`;
+  h+=`<div class="guide-tip" style="text-align:center;font-size:16px;padding:28px;margin-top:24px">`;
   h+=`<strong style="color:#f5e6d3;font-family:'Playfair Display',serif;font-size:18px">Den viktigste hovedregelen</strong><br><br>`;
-  h+=`Server vin litt kjøligere enn folk tror, smak den underveis, og match intensiteten i glasset med intensiteten på tallerkenen. Når det sitter, er du allerede langt foran de fleste.`;
-  h+=`</div>`;
+  h+=`Server vin litt kjøligere enn folk tror, smak den underveis, og match intensiteten i glasset med intensiteten på tallerkenen.</div>`;
 
   h+=`</section>`;
   document.getElementById("page-vinguide").innerHTML=h;
