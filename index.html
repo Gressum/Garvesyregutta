@@ -12,7 +12,6 @@ body{background:#0f0a07;color:#f5e6d3;font-family:'Source Sans 3',sans-serif;min
 ::selection{background:#722f37;color:#f5e6d3}
 button{font-family:'Source Sans 3',sans-serif;cursor:pointer}
 input,select{font-family:'Source Sans 3',sans-serif}
-@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 
 .nav{position:sticky;top:0;z-index:100;background:rgba(15,10,7,0.95);backdrop-filter:blur(12px);border-bottom:1px solid rgba(114,47,55,0.3)}
 .nav-inner{max-width:1100px;margin:0 auto;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;position:relative}
@@ -32,6 +31,7 @@ input,select{font-family:'Source Sans 3',sans-serif}
   .hero-title{font-size:36px!important}
   .ev-grid{grid-template-columns:1fr!important}
   .mem-grid{grid-template-columns:1fr 1fr!important}
+  .detail-grid{grid-template-columns:1fr!important}
 }
 
 .hero{background:linear-gradient(135deg,#1a0e0a 0%,#2d1520 40%,#1a0e0a 100%);padding:80px 24px;text-align:center;border-bottom:1px solid rgba(114,47,55,0.2)}
@@ -45,34 +45,42 @@ input,select{font-family:'Source Sans 3',sans-serif}
 .year-title{font-family:'Playfair Display',serif;font-size:22px;color:#c9a84c;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid rgba(201,168,76,0.2)}
 
 .ev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
-.ev-card{background:rgba(45,21,32,0.4);border:1px solid rgba(114,47,55,0.2);border-radius:10px;padding:20px 16px;position:relative;cursor:pointer;transition:0.2s;animation:fadeUp 0.5s ease both}
+.ev-card{background:rgba(45,21,32,0.4);border:1px solid rgba(114,47,55,0.2);border-radius:10px;padding:20px 16px;position:relative;cursor:pointer;transition:background 0.2s, border-color 0.2s, opacity 0.2s}
 .ev-card.done{opacity:0.55;background:rgba(30,20,15,0.5);border-color:rgba(106,138,90,0.2)}
 .ev-card.current{border-color:rgba(201,168,76,0.5);box-shadow:0 0 20px rgba(201,168,76,0.08)}
 .ev-card.expanded{border-radius:10px 10px 0 0;border-bottom:none}
 .ev-q{font-size:13px;color:#8a7a6a;letter-spacing:1px;font-family:'Playfair Display',serif}
 .ev-host{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#f5e6d3;margin:4px 0}
 .ev-date{font-size:13px;color:#8a7a6a;font-weight:300}
+.ev-addr{font-size:12px;color:#b8956a;margin-top:4px}
 .badge{position:absolute;top:10px;right:10px;font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:1px}
 .badge-next{background:#c9a84c;color:#0f0a07}
 .badge-done{background:#6a8a5a;color:#f5e6d3}
-.ev-arrow{position:absolute;bottom:8px;right:12px;font-size:11px;color:#5a4a3a;transition:0.3s}
+.ev-arrow{position:absolute;bottom:8px;right:12px;font-size:11px;color:#5a4a3a;transition:transform 0.3s}
 .ev-arrow.open{transform:rotate(180deg)}
 .ev-counts{margin-top:8px;display:flex;gap:12px;font-size:12px}
 .ev-counts .ja{color:#6a8a5a}
 .ev-counts .nei{color:#a85454}
 
-.ev-panel{background:rgba(30,14,20,0.7);border:1px solid rgba(114,47,55,0.2);border-top:1px solid rgba(114,47,55,0.1);border-radius:0 0 10px 10px;padding:16px;animation:fadeUp 0.25s ease;display:none}
+.ev-panel{background:rgba(30,14,20,0.7);border:1px solid rgba(114,47,55,0.2);border-top:1px solid rgba(114,47,55,0.1);border-radius:0 0 10px 10px;padding:16px;display:none}
 .ev-panel.open{display:block}
-.ev-detail{font-size:13px;margin-bottom:6px}
-.ev-detail.set{color:#b8956a}
-.ev-detail.unset{color:#5a4a3a;font-style:italic}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.detail-field{display:flex;flex-direction:column;gap:3px}
+.detail-label{font-size:11px;color:#8a7a6a;text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.detail-input{background:rgba(15,10,7,0.5);border:1px solid rgba(114,47,55,0.25);border-radius:6px;padding:8px 10px;color:#f5e6d3;font-size:13px;outline:none;width:100%}
+.detail-input:focus{border-color:rgba(201,168,76,0.4)}
+.detail-input::placeholder{color:#4a3a2a}
+.detail-select{background:rgba(15,10,7,0.5);border:1px solid rgba(114,47,55,0.25);border-radius:6px;padding:8px 10px;color:#f5e6d3;font-size:13px;outline:none;width:100%;appearance:auto}
+.detail-select option{background:#1a0e0a;color:#f5e6d3}
+.detail-summary{margin-bottom:12px;padding:8px 12px;background:rgba(201,168,76,0.06);border-radius:6px;font-size:13px;color:#b8956a}
+
 .oppmote-label{font-size:11px;color:#8a7a6a;margin-bottom:8px;text-transform:uppercase;letter-spacing:1.5px;font-weight:600}
-.rsvp-row{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:7px;cursor:pointer;transition:0.15s;margin-bottom:4px}
+.rsvp-row{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:7px;cursor:pointer;transition:background 0.15s,border-color 0.15s;margin-bottom:4px}
 .rsvp-row.ja{background:rgba(106,138,90,0.12);border:1px solid rgba(106,138,90,0.25)}
 .rsvp-row.nei{background:rgba(168,84,84,0.12);border:1px solid rgba(168,84,84,0.25)}
 .rsvp-row.none{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04)}
 .rsvp-left{display:flex;align-items:center;gap:10px}
-.rsvp-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#f5e6d3;font-family:'Playfair Display',serif;transition:0.2s}
+.rsvp-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#f5e6d3;font-family:'Playfair Display',serif;transition:background 0.2s}
 .rsvp-avatar.ja{background:#6a8a5a}
 .rsvp-avatar.nei{background:#a85454}
 .rsvp-avatar.none{background:rgba(114,47,55,0.35)}
@@ -98,8 +106,12 @@ input,select{font-family:'Source Sans 3',sans-serif}
 .org-box{background:rgba(45,21,32,0.4);border:1px solid rgba(114,47,55,0.2);border-radius:10px;padding:24px;margin-bottom:24px}
 .org-title{font-family:'Playfair Display',serif;font-size:18px;color:#c9a84c;margin-bottom:12px}
 .org-text{font-size:14px;color:#b8a898;margin-bottom:8px;line-height:1.6}
+.q-table{width:100%;border-collapse:collapse;margin-top:12px;margin-bottom:8px}
+.q-table th{text-align:left;font-size:12px;color:#8a7a6a;text-transform:uppercase;letter-spacing:1px;padding:8px 12px;border-bottom:1px solid rgba(114,47,55,0.2)}
+.q-table td{font-size:14px;color:#b8a898;padding:8px 12px;border-bottom:1px solid rgba(114,47,55,0.1)}
+.q-table td:first-child{color:#c9a84c;font-family:'Playfair Display',serif;font-weight:600}
 .kap-btn{width:100%;background:rgba(45,21,32,0.3);border:1px solid rgba(114,47,55,0.2);border-radius:8px;padding:16px 20px;color:#f5e6d3;font-family:'Playfair Display',serif;font-size:17px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.kap-body{padding:12px 20px;border-left:2px solid rgba(201,168,76,0.3);margin-left:12px;margin-top:8px;animation:fadeUp 0.3s ease;display:none}
+.kap-body{padding:12px 20px;border-left:2px solid rgba(201,168,76,0.3);margin-left:12px;margin-top:8px;display:none}
 .kap-body.open{display:block}
 .par-id{font-family:'Playfair Display',serif;font-size:14px;color:#c9a84c;font-weight:600;display:block;margin-bottom:4px}
 .par-text{font-size:14px;color:#b8a898;line-height:1.6}
@@ -108,13 +120,13 @@ input,select{font-family:'Source Sans 3',sans-serif}
 .par-block{margin-bottom:16px}
 
 .add-btn{background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.4);color:#c9a84c;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:600}
-.add-form{background:rgba(45,21,32,0.4);border:1px solid rgba(114,47,55,0.3);border-radius:10px;padding:24px;margin-bottom:24px;animation:fadeUp 0.3s ease;display:none}
+.add-form{background:rgba(45,21,32,0.4);border:1px solid rgba(114,47,55,0.3);border-radius:10px;padding:24px;margin-bottom:24px;display:none}
 .add-form.open{display:block}
 .form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:12px}
 .form-input{background:rgba(15,10,7,0.6);border:1px solid rgba(114,47,55,0.3);border-radius:6px;padding:10px 14px;color:#f5e6d3;font-size:14px;outline:none}
 .form-input::placeholder{color:#5a4a3a}
 .submit-btn{background:#722f37;border:none;color:#f5e6d3;padding:10px 24px;border-radius:6px;font-weight:600;font-size:14px}
-.wine-card{display:flex;align-items:center;gap:16px;background:rgba(45,21,32,0.3);border:1px solid rgba(114,47,55,0.15);border-radius:10px;padding:16px 20px;margin-bottom:8px;animation:fadeUp 0.4s ease both}
+.wine-card{display:flex;align-items:center;gap:16px;background:rgba(45,21,32,0.3);border:1px solid rgba(114,47,55,0.15);border-radius:10px;padding:16px 20px;margin-bottom:8px}
 .wine-rank{font-size:22px;min-width:36px;text-align:center}
 .wine-info{flex:1}
 .wine-name{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:#f5e6d3}
@@ -127,7 +139,7 @@ input,select{font-family:'Source Sans 3',sans-serif}
 .del-btn:hover{color:#a85454}
 
 .mem-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.mem-card{background:rgba(45,21,32,0.3);border:1px solid rgba(114,47,55,0.15);border-radius:10px;padding:24px;animation:fadeUp 0.5s ease both}
+.mem-card{background:rgba(45,21,32,0.3);border:1px solid rgba(114,47,55,0.15);border-radius:10px;padding:24px}
 .mem-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
 .mem-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#722f37,#c9a84c);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#f5e6d3;flex-shrink:0}
 .mem-name{font-family:'Playfair Display',serif;font-size:16px;font-weight:600;color:#f5e6d3}
@@ -136,7 +148,7 @@ input,select{font-family:'Source Sans 3',sans-serif}
 .stat-row{display:flex;justify-content:space-between;font-size:13px;color:#b8a898;margin-bottom:6px}
 .stat-val{font-weight:600;color:#f5e6d3}
 .progress-bar{width:100%;height:6px;background:rgba(114,47,55,0.2);border-radius:3px;overflow:hidden;margin-bottom:10px}
-.progress-fill{height:100%;background:linear-gradient(90deg,#722f37,#c9a84c);border-radius:3px;transition:0.5s}
+.progress-fill{height:100%;background:linear-gradient(90deg,#722f37,#c9a84c);border-radius:3px;transition:width 0.5s}
 .stat-small{display:flex;gap:12px;font-size:12px;color:#8a7a6a}
 .stat-small strong{color:#f5e6d3}
 .info-box{background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.2);border-radius:10px;padding:20px;margin-bottom:24px;font-size:14px;color:#c9a84c;line-height:1.6}
@@ -144,14 +156,14 @@ input,select{font-family:'Source Sans 3',sans-serif}
 .roles-title{font-family:'Playfair Display',serif;font-size:18px;color:#c9a84c;margin-bottom:12px}
 .roles-text{font-size:14px;color:#b8a898;line-height:1.7;margin-bottom:6px}
 
-.page{display:none;animation:fadeUp 0.6s ease}
+.page{display:none}
 .page.active{display:block}
 main{flex:1}
 footer{text-align:center;padding:24px;border-top:1px solid rgba(114,47,55,0.15)}
 footer span{font-size:12px;color:#5a4a3a;font-family:'Playfair Display',serif;letter-spacing:1px}
 .empty{color:#8a7a6a;text-align:center;padding:40px}
 .flex-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
-.sync-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:8px}
+.sync-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:8px;transition:background 0.3s}
 .sync-dot.online{background:#6a8a5a}
 .sync-dot.offline{background:#a85454}
 </style>
@@ -159,8 +171,8 @@ footer span{font-size:12px;color:#5a4a3a;font-family:'Playfair Display',serif;le
 <body>
 
 <nav class="nav"><div class="nav-inner">
-  <div class="logo" onclick="nav('hjem')"><span style="font-size:24px">🍷</span><span class="logo-text">Garvesyregutta</span><span class="sync-dot" id="syncDot" title="Firebase-status"></span></div>
-  <button class="hamburger" onclick="toggleMenu()"><span id="h1"></span><span id="h2"></span><span id="h3"></span></button>
+  <div class="logo" onclick="nav('hjem')"><span style="font-size:24px">🍷</span><span class="logo-text">Garvesyregutta</span><span class="sync-dot" id="syncDot"></span></div>
+  <button class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
   <div class="nav-links" id="deskNav"></div>
   <div class="mob-menu" id="mobMenu"></div>
 </div></nav>
@@ -174,32 +186,25 @@ footer span{font-size:12px;color:#5a4a3a;font-family:'Playfair Display',serif;le
 
 <footer><span>Garvesyregutta — Est. MMXXIV</span></footer>
 
-<!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 
 <script>
-// ── FIREBASE ──
-const firebaseConfig = {
-  apiKey: "AIzaSyBcxbtlWR9PFS66jywJY3Fex7ODCVi1JPU",
-  authDomain: "garvesyregutta.firebaseapp.com",
-  databaseURL: "https://garvesyregutta-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "garvesyregutta",
-  storageBucket: "garvesyregutta.firebasestorage.app",
-  messagingSenderId: "759495142671",
-  appId: "1:759495142671:web:21ea0dd3681ca65b40e27a"
-};
-const app = firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
-
-// Connection status
-const dot = document.getElementById("syncDot");
-firebase.database().ref(".info/connected").on("value", snap => {
-  dot.className = "sync-dot " + (snap.val() ? "online" : "offline");
-  dot.title = snap.val() ? "Koblet til Firebase" : "Frakoblet";
+firebase.initializeApp({
+  apiKey:"AIzaSyBcxbtlWR9PFS66jywJY3Fex7ODCVi1JPU",
+  authDomain:"garvesyregutta.firebaseapp.com",
+  databaseURL:"https://garvesyregutta-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:"garvesyregutta",
+  storageBucket:"garvesyregutta.firebasestorage.app",
+  messagingSenderId:"759495142671",
+  appId:"1:759495142671:web:21ea0dd3681ca65b40e27a"
+});
+const db=firebase.database();
+firebase.database().ref(".info/connected").on("value",s=>{
+  const d=document.getElementById("syncDot");
+  d.className="sync-dot "+(s.val()?"online":"offline");
 });
 
-// ── DATA ──
 const MEMBERS=[
   {name:"Emil Lorentzen",short:"Emil"},
   {name:"Iver Eide Hansen",short:"Iver"},
@@ -213,30 +218,33 @@ const MEMBERS=[
 
 const SCHEDULE=[
   {year:2025,events:[
-    {id:"2025-Q1",q:"Q1",host:"Adrian",date:"Mars 2025",address:"",time:""},
-    {id:"2025-Q2",q:"Q2",host:"Halvor",date:"4. juli 2025",address:"",time:""},
-    {id:"2025-Q3",q:"Q3",host:"Nikolai",date:"September 2025",address:"",time:""},
-    {id:"2025-Q3_5",q:"Q3.5",host:"Iver",date:"2025",address:"",time:""},
-    {id:"2025-Q4",q:"Q4",host:"Emil",date:"2025",address:"",time:""},
+    {id:"2025-Q1",q:"Q1",host:"Adrian",date:"Mars 2025"},
+    {id:"2025-Q2",q:"Q2",host:"Halvor",date:"4. juli 2025"},
+    {id:"2025-Q3",q:"Q3",host:"Nikolai",date:"September 2025"},
+    {id:"2025-Q3_5",q:"Q3.5",host:"Iver",date:"2025"},
+    {id:"2025-Q4",q:"Q4",host:"Emil",date:"2025"},
   ]},
   {year:2026,events:[
-    {id:"2026-Q1",q:"Q1",host:"Sondre",date:"Q1 2026",address:"",time:""},
-    {id:"2026-Q2",q:"Q2",host:"Adrian",date:"Q2 2026",address:"",time:""},
-    {id:"2026-Q3",q:"Q3",host:"Nikolai",date:"Q3 2026",address:"",time:""},
-    {id:"2026-Q4",q:"Q4",host:"Lars",date:"Q4 2026",address:"",time:""},
-    {id:"2026-Q4_5",q:"Q4.5",host:"Emil",date:"Q4 2026",address:"",time:""},
+    {id:"2026-Q1",q:"Q1",host:"Sondre",date:"Q1 2026"},
+    {id:"2026-Q2",q:"Q2",host:"Adrian",date:"Q2 2026"},
+    {id:"2026-Q3",q:"Q3",host:"Nikolai",date:"Q3 2026"},
+    {id:"2026-Q4",q:"Q4",host:"Lars",date:"Q4 2026"},
+    {id:"2026-Q4_5",q:"Q4.5",host:"Emil",date:"Q4 2026"},
   ]},
   {year:2027,events:[
-    {id:"2027-Q1",q:"Q1",host:"TBD",date:"Q1 2027",address:"",time:""},
-    {id:"2027-Q2",q:"Q2",host:"Adrian",date:"Vår 2027",address:"",time:""},
-    {id:"2027-Q3",q:"Q3",host:"TBD",date:"Q3 2027",address:"",time:""},
-    {id:"2027-Q4",q:"Q4",host:"TBD",date:"Q4 2027",address:"",time:""},
+    {id:"2027-Q1",q:"Q1",host:"TBD",date:"Q1 2027"},
+    {id:"2027-Q2",q:"Q2",host:"Adrian",date:"Vår 2027"},
+    {id:"2027-Q3",q:"Q3",host:"TBD",date:"Q3 2027"},
+    {id:"2027-Q4",q:"Q4",host:"TBD",date:"Q4 2027"},
   ]},
 ];
-
 const ALL_EVENTS=SCHEDULE.flatMap(y=>y.events.map(e=>({...e,year:y.year})));
 
 const VEDTEKTER=[
+  {title:"Kap. 0: Kvartaler",sections:[
+    {id:"§ 0-1",title:"Definisjon av kvartaler",text:"Vinklubbens år følger kalenderårets kvartaler. Q1: januar - mars. Q2: april - juni. Q3: juli - september. Q4: oktober - desember. Ekstra-vinkvelder nummereres med halve kvartaler (f.eks. Q3.5)."},
+    {id:"§ 0-2",title:"Rotasjon",text:"Hvert kvartal skal én vert arrangere vinkveld. Rekkefølgen bestemmes av styret. Vert er ansvarlig for innkalling, lokale, mat og vin innenfor budsjettet."},
+  ]},
   {title:"Kap. 1: Avholdelse",sections:[
     {id:"§ 1",title:"Innkallelse",text:"Vinkveld skal være innkalt senest 28 dager i forveien.",bot:"300 kr per uke med forsinkelse."},
     {id:"§ 1-2",title:"Gjennomføring",text:"Ikke avholdt vinkveld.",bot:"500 kr, pluss 300 kr pr uke med manglende innkallelse.",unntak:"Gir man beskjed mer enn 28 dager i forveien, finner vi en løsning uten bøter."},
@@ -260,49 +268,53 @@ const VEDTEKTER=[
   ]},
 ];
 
-// ── STATE (synced from Firebase) ──
-let wines=[];
-let rsvps={};
-let completed={};
-let currentPage="hjem";
-let menuOpen=false;
-let expanded=null;
-let showAddWine=false;
-let openKap=null;
-let dataLoaded=false;
+let wines=[],rsvps={},completed={},eventDetails={};
+let currentPage="hjem",menuOpen=false,expanded=null,showAddWine=false,openKap=null,dataLoaded=false;
+let _dirty={}; // track which pages need re-render
+let _inputFocused=false;
 
-// ── FIREBASE LISTENERS (real-time sync) ──
-db.ref("rsvps").on("value",snap=>{
-  rsvps=snap.val()||{};
-  if(dataLoaded)render();
+// Track focus to avoid re-rendering while typing
+document.addEventListener("focusin",e=>{if(e.target.matches(".detail-input,.detail-select"))_inputFocused=true});
+document.addEventListener("focusout",e=>{if(e.target.matches(".detail-input,.detail-select")){_inputFocused=false;render()}});
+
+let _debounce={};
+function debounceWrite(path,val,ms){
+  if(_debounce[path])clearTimeout(_debounce[path]);
+  _debounce[path]=setTimeout(()=>db.ref(path).set(val),ms||600);
+}
+
+// Firebase listeners
+db.ref("rsvps").on("value",s=>{rsvps=s.val()||{};_dirty.hjem=_dirty.medlemmer=true;maybeRender()});
+db.ref("wines").on("value",s=>{
+  const r=s.val();wines=r?Object.keys(r).map(k=>({...r[k],_key:k})):[];
+  wines.sort((a,b)=>b.rating-a.rating);_dirty.viner=true;maybeRender();
 });
-db.ref("wines").on("value",snap=>{
-  const raw=snap.val();
-  wines=raw?Object.keys(raw).map(k=>({...raw[k],_key:k})):[];
-  wines.sort((a,b)=>b.rating-a.rating);
-  if(dataLoaded)render();
+db.ref("completed").on("value",s=>{completed=s.val()||{};_dirty.hjem=_dirty.medlemmer=true;maybeRender()});
+db.ref("eventDetails").on("value",s=>{
+  eventDetails=s.val()||{};_dirty.hjem=true;
+  if(!dataLoaded){dataLoaded=true;_dirty={hjem:true,vedtekter:true,viner:true,medlemmer:true}}
+  maybeRender();
 });
-db.ref("completed").on("value",snap=>{
-  completed=snap.val()||{};
-  if(dataLoaded)render();
-  dataLoaded=true;
+
+function maybeRender(){
+  if(!dataLoaded)return;
+  if(_inputFocused)return; // don't re-render while user is typing
   render();
-});
+}
 
-// ── FIREBASE WRITES ──
+function getEv(eid){
+  const base=ALL_EVENTS.find(e=>e.id===eid)||{};
+  const det=eventDetails[eid]||{};
+  return{...base,...det,host:det.host||base.host,date:det.date||base.date};
+}
+
 function toggleRsvp(eid,short){
-  const current=(rsvps[eid]||{})[short];
-  const ref=db.ref("rsvps/"+eid+"/"+short);
-  if(current===undefined)ref.set("ja");
-  else if(current==="ja")ref.set("nei");
-  else ref.remove();
+  const c=(rsvps[eid]||{})[short];const ref=db.ref("rsvps/"+eid+"/"+short);
+  if(c===undefined)ref.set("ja");else if(c==="ja")ref.set("nei");else ref.remove();
 }
-
-function toggleCompleted(eid){
-  const ref=db.ref("completed/"+eid);
-  if(completed[eid])ref.remove();
-  else ref.set(true);
-}
+function toggleCompleted(eid){if(completed[eid])db.ref("completed/"+eid).remove();else db.ref("completed/"+eid).set(true)}
+function updateEventDetail(eid,field,val){debounceWrite("eventDetails/"+eid+"/"+field,val,500)}
+function setEventHost(eid,val){db.ref("eventDetails/"+eid+"/host").set(val)}
 
 function addWine(){
   const n=document.getElementById("wf-name").value.trim();
@@ -314,106 +326,112 @@ function addWine(){
   if(!n||isNaN(r))return;
   db.ref("wines").push({name:n,producer:p,country:c,rating:r,addedBy:a,event:e});
   showAddWine=false;
-  render();
 }
+function deleteWine(key){db.ref("wines/"+key).remove()}
 
-function deleteWine(key){
-  db.ref("wines/"+key).remove();
-}
-
-// ── ROLE CALCULATION ──
 function getDoneIds(){return ALL_EVENTS.filter(e=>completed[e.id]).map(e=>e.id)}
 function computeRoles(){
   const done=getDoneIds();
   if(!done.length)return{styreleder:"Emil",styremedlemmer:["Iver","Adrian"],botsjef:null};
-  const last3=done.slice(-3),last5=done.slice(-5);
-  const scored=MEMBERS.map(m=>{
-    const a3=last3.filter(id=>(rsvps[id]||{})[m.short]==="ja").length;
-    const a5=last5.filter(id=>(rsvps[id]||{})[m.short]==="ja").length;
-    const aAll=done.filter(id=>(rsvps[id]||{})[m.short]==="ja").length;
-    return{short:m.short,a3,a5,aAll};
+  const l3=done.slice(-3),l5=done.slice(-5);
+  const sc=MEMBERS.map(m=>{
+    const a3=l3.filter(id=>(rsvps[id]||{})[m.short]==="ja").length;
+    const a5=l5.filter(id=>(rsvps[id]||{})[m.short]==="ja").length;
+    const aA=done.filter(id=>(rsvps[id]||{})[m.short]==="ja").length;
+    return{short:m.short,a3,a5,aA};
   });
-  const by3=[...scored].sort((a,b)=>b.a3-a.a3||b.aAll-a.aAll);
-  const by5=[...scored].sort((a,b)=>b.a5-a.a5||b.aAll-a.aAll);
-  return{styreleder:by3[0].short,styremedlemmer:[by3[1].short,by3[2].short],botsjef:by5[0].short};
+  const b3=[...sc].sort((a,b)=>b.a3-a.a3||b.aA-a.aA);
+  const b5=[...sc].sort((a,b)=>b.a5-a.a5||b.aA-a.aA);
+  return{styreleder:b3[0].short,styremedlemmer:[b3[1].short,b3[2].short],botsjef:b5[0].short};
 }
-function getRole(short,roles){
-  if(short===roles.styreleder)return"Styreleder";
-  if(roles.styremedlemmer.includes(short))return"Styremedlem";
-  if(short===roles.botsjef)return"Bot-sjef";
-  return"Medlem";
-}
+function getRole(s,r){if(s===r.styreleder)return"Styreleder";if(r.styremedlemmer.includes(s))return"Styremedlem";if(s===r.botsjef)return"Bot-sjef";return"Medlem"}
 function roleColor(r){return r==="Styreleder"?"#c9a84c":r==="Styremedlem"?"#b8956a":r==="Bot-sjef"?"#a85454":"#8a7a6a"}
 function roleBg(r){return r==="Styreleder"?"rgba(201,168,76,0.12)":r==="Styremedlem"?"rgba(184,149,106,0.1)":r==="Bot-sjef"?"rgba(168,84,84,0.1)":"transparent"}
 
-// ── NAV ──
 const PAGES=[["hjem","Hjem"],["vedtekter","Vedtekter"],["viner","Topplisten"],["medlemmer","Medlemmer"]];
 function buildNav(){
   const h=PAGES.map(([k,v])=>`<button class="nav-btn${currentPage===k?' active':''}" onclick="nav('${k}')">${v}</button>`).join("");
-  document.getElementById("deskNav").innerHTML=h;
-  document.getElementById("mobMenu").innerHTML=h;
+  document.getElementById("deskNav").innerHTML=h;document.getElementById("mobMenu").innerHTML=h;
 }
-function nav(p){currentPage=p;expanded=null;showAddWine=false;openKap=null;menuOpen=false;document.getElementById("mobMenu").classList.remove("open");render()}
+function nav(p){currentPage=p;expanded=null;showAddWine=false;openKap=null;menuOpen=false;document.getElementById("mobMenu").classList.remove("open");_dirty={hjem:true,vedtekter:true,viner:true,medlemmer:true};render()}
 function toggleMenu(){menuOpen=!menuOpen;document.getElementById("mobMenu").classList.toggle("open",menuOpen)}
-function toggleExpanded(eid){expanded=expanded===eid?null:eid;render()}
-function toggleAddWine(){showAddWine=!showAddWine;render()}
-function toggleKap(i){openKap=openKap===i?null:i;render()}
+function toggleExpanded(eid){expanded=expanded===eid?null:eid;_dirty.hjem=true;render()}
+function toggleAddWine(){showAddWine=!showAddWine;_dirty.viner=true;render()}
+function toggleKap(i){openKap=openKap===i?null:i;_dirty.vedtekter=true;render()}
 
-// ── RENDER ──
-function esc(s){const d=document.createElement("div");d.textContent=s;return d.innerHTML}
+function esc(s){if(!s)return"";const d=document.createElement("div");d.textContent=s;return d.innerHTML}
+function formatDate(iso){
+  if(!iso)return"";
+  const d=new Date(iso+"T12:00:00");
+  const days=["søndag","mandag","tirsdag","onsdag","torsdag","fredag","lørdag"];
+  const months=["januar","februar","mars","april","mai","juni","juli","august","september","oktober","november","desember"];
+  return days[d.getDay()]+", "+d.getDate()+". "+months[d.getMonth()]+" "+d.getFullYear();
+}
+function parseQ(q){return Math.ceil(parseFloat(q.replace("Q","")))}
 
 function render(){
   buildNav();
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   document.getElementById("page-"+currentPage).classList.add("active");
-  renderHjem();renderVedtekter();renderViner();renderMedlemmer();
+  // Only render the active page
+  if(currentPage==="hjem")renderHjem();
+  else if(currentPage==="vedtekter")renderVedtekter();
+  else if(currentPage==="viner")renderViner();
+  else if(currentPage==="medlemmer")renderMedlemmer();
+  _dirty={};
 }
 
 function renderHjem(){
   const cy=new Date().getFullYear(),cq=Math.ceil((new Date().getMonth()+1)/3);
   let h=`<div class="hero"><p class="hero-sub">Velkommen til</p><h1 class="hero-title">Garvesyregutta</h1><p class="hero-tagline">Est. MMXXIV — Vedtekter, vin og venner siden 2024</p></div>`;
   h+=`<section class="section"><h2 class="sec-title">Kommende vinkvelder</h2><p class="sec-sub">Trykk på en vinkveld for detaljer og oppmøte</p>`;
-
   SCHEDULE.forEach(yg=>{
     h+=`<div style="margin-bottom:40px"><h3 class="year-title">${yg.year}</h3><div class="ev-grid">`;
-    yg.events.forEach((ev,i)=>{
-      const isDone=completed[ev.id];
-      const isCur=!isDone&&yg.year===cy&&parseQ(ev.q)===cq;
-      const isOpen=expanded===ev.id;
-      const evR=rsvps[ev.id]||{};
+    yg.events.forEach(baseEv=>{
+      const ev=getEv(baseEv.id);const isDone=completed[ev.id];
+      const isCur=!isDone&&yg.year===cy&&parseQ(baseEv.q)===cq;
+      const isOpen=expanded===ev.id;const evR=rsvps[ev.id]||{};
       const jaC=Object.values(evR).filter(v=>v==="ja").length;
       const neiC=Object.values(evR).filter(v=>v==="nei").length;
-
+      const det=eventDetails[ev.id]||{};
       let cls="ev-card";if(isDone)cls+=" done";if(isCur)cls+=" current";if(isOpen)cls+=" expanded";
-      h+=`<div style="animation-delay:${i*0.07}s;animation:fadeUp 0.5s ease both">`;
-      h+=`<div class="${cls}" onclick="toggleExpanded('${ev.id}')">`;
+      h+=`<div><div class="${cls}" onclick="toggleExpanded('${ev.id}')">`;
       if(isCur)h+=`<div class="badge badge-next">Neste</div>`;
       if(isDone)h+=`<div class="badge badge-done">Avholdt</div>`;
-      h+=`<div class="ev-q">${ev.q}</div><div class="ev-host">${esc(ev.host)}</div><div class="ev-date">${esc(ev.date)}</div>`;
-      if(jaC||neiC){h+=`<div class="ev-counts">`;if(jaC)h+=`<span class="ja">✓ ${jaC} kommer</span>`;if(neiC)h+=`<span class="nei">✗ ${neiC} kan ikke</span>`;h+=`</div>`}
+      h+=`<div class="ev-q">${baseEv.q}</div><div class="ev-host">${esc(ev.host)}</div>`;
+      h+=`<div class="ev-date">${esc(det.date||baseEv.date)}</div>`;
+      if(det.address)h+=`<div class="ev-addr">📍 ${esc(det.address)}</div>`;
+      if(jaC||neiC){h+=`<div class="ev-counts">`;if(jaC)h+=`<span class="ja">✓ ${jaC}</span>`;if(neiC)h+=`<span class="nei">✗ ${neiC}</span>`;h+=`</div>`}
       h+=`<div class="ev-arrow${isOpen?' open':''}">▼</div></div>`;
-
       h+=`<div class="ev-panel${isOpen?' open':''}">`;
-      h+=ev.address?`<div class="ev-detail set">📍 ${esc(ev.address)}</div>`:`<div class="ev-detail unset">📍 Adresse ikke satt ennå</div>`;
-      h+=ev.time?`<div class="ev-detail set">🕖 ${esc(ev.time)}</div>`:`<div class="ev-detail unset">🕖 Tidspunkt ikke satt ennå</div>`;
+      h+=`<div class="detail-grid">`;
+      h+=`<div class="detail-field"><span class="detail-label">Vert</span><select class="detail-select" onchange="event.stopPropagation();setEventHost('${ev.id}',this.value)"><option value="TBD"${ev.host==="TBD"?" selected":""}>Ikke valgt</option>`;
+      MEMBERS.forEach(m=>{h+=`<option value="${m.short}"${ev.host===m.short?" selected":""}>${m.short}</option>`});
+      h+=`</select></div>`;
+      h+=`<div class="detail-field"><span class="detail-label">Dato</span><input class="detail-input" type="date" value="${esc(det.exactDate||"")}" onclick="event.stopPropagation()" onchange="event.stopPropagation();updateEventDetail('${ev.id}','exactDate',this.value);updateEventDetail('${ev.id}','date',formatDate(this.value))"></div>`;
+      h+=`<div class="detail-field"><span class="detail-label">Klokkeslett</span><input class="detail-input" type="time" value="${esc(det.time||"")}" onclick="event.stopPropagation()" onchange="event.stopPropagation();updateEventDetail('${ev.id}','time',this.value)"></div>`;
+      h+=`<div class="detail-field"><span class="detail-label">Adresse</span><input class="detail-input" type="text" placeholder="Skriv inn adresse..." value="${esc(det.address||"")}" onclick="event.stopPropagation()" oninput="event.stopPropagation();updateEventDetail('${ev.id}','address',this.value)"></div>`;
+      h+=`</div>`;
+      if(det.exactDate||det.time||det.address){
+        h+=`<div class="detail-summary">`;
+        if(det.exactDate)h+=`📅 ${formatDate(det.exactDate)}`;
+        if(det.time)h+=` &nbsp;🕖 ${det.time}`;
+        if(det.address)h+=`<br>📍 ${esc(det.address)}`;
+        h+=`</div>`;
+      }
       h+=`<div class="oppmote-label">Oppmøte</div>`;
       MEMBERS.forEach(m=>{
         const st=evR[m.short];const cls=st||"none";const isHost=m.short===ev.host;
-        h+=`<div class="rsvp-row ${cls}" onclick="event.stopPropagation();toggleRsvp('${ev.id}','${m.short}')">`;
-        h+=`<div class="rsvp-left"><div class="rsvp-avatar ${cls}">${st==="ja"?"✓":st==="nei"?"✗":m.short[0]}</div>`;
-        h+=`<span class="rsvp-name${st?' answered':''}">${esc(m.short)}</span>`;
+        h+=`<div class="rsvp-row ${cls}" onclick="event.stopPropagation();toggleRsvp('${ev.id}','${m.short}')"><div class="rsvp-left"><div class="rsvp-avatar ${cls}">${st==="ja"?"✓":st==="nei"?"✗":m.short[0]}</div><span class="rsvp-name${st?' answered':''}">${esc(m.short)}</span>`;
         if(isHost)h+=`<span class="vert-badge">Vert</span>`;
         h+=`</div><span class="rsvp-status ${cls}">${st==="ja"?"Kommer":st==="nei"?"Kan ikke":"Ikke svart"}</span></div>`;
       });
-      h+=`<div class="panel-footer"><p class="panel-hint">Trykk for å veksle: ikke svart → kommer → kan ikke</p>`;
-      h+=`<button class="mark-btn ${isDone?'undo':'mark'}" onclick="event.stopPropagation();toggleCompleted('${ev.id}')">${isDone?"Angre avholdt":"Marker som avholdt"}</button></div>`;
-      h+=`</div></div>`;
+      h+=`<div class="panel-footer"><p class="panel-hint">Trykk navn for å veksle status</p>`;
+      h+=`<button class="mark-btn ${isDone?'undo':'mark'}" onclick="event.stopPropagation();toggleCompleted('${ev.id}')">${isDone?"Angre avholdt":"Marker som avholdt"}</button></div></div></div>`;
     });
     h+=`</div></div>`;
   });
-  h+=`</section>`;
-
-  h+=`<section class="section"><h2 class="sec-title">Viktige frister</h2><div class="frist-grid">`;
+  h+=`</section><section class="section"><h2 class="sec-title">Viktige frister</h2><div class="frist-grid">`;
   [{n:"28",l:"dager før",d:"Innkallelse til vinkveld"},{n:"7",l:"dager etter",d:"Frist for å melde forfall"},{n:"500",l:"kr",d:"Deltakelsesavgift per person"}].forEach(f=>{
     h+=`<div class="frist-card"><div class="frist-num">${f.n}</div><div class="frist-label">${f.l}</div><div class="frist-desc">${f.d}</div></div>`;
   });
@@ -421,14 +439,14 @@ function renderHjem(){
   document.getElementById("page-hjem").innerHTML=h;
 }
 
-function parseQ(q){return Math.ceil(parseFloat(q.replace("Q","")))}
-
 function renderVedtekter(){
   let h=`<section class="section"><h2 class="sec-title">Regler og retningslinjer</h2><p class="sec-sub">For Garvesyregutta</p>`;
   h+=`<div class="org-box"><h3 class="org-title">Organisering</h3>`;
   h+=`<p class="org-text"><strong>Styret</strong> består av 1 styreleder og 2 styremedlemmer, basert på best oppmøte siste 3 vinklubber.</p>`;
   h+=`<p class="org-text"><strong>Bot-sjef</strong> er personen med mest oppmøte de siste 5 vinklubber.</p>`;
-  h+=`<p class="org-text"><strong>Juryen</strong> består av 3 upartiske medlemmer som behandler ankesaker.</p></div>`;
+  h+=`<p class="org-text"><strong>Juryen</strong> består av 3 upartiske medlemmer som behandler ankesaker.</p>`;
+  h+=`<table class="q-table"><tr><th>Kvartal</th><th>Periode</th></tr>`;
+  h+=`<tr><td>Q1</td><td>Januar - Mars</td></tr><tr><td>Q2</td><td>April - Juni</td></tr><tr><td>Q3</td><td>Juli - September</td></tr><tr><td>Q4</td><td>Oktober - Desember</td></tr></table></div>`;
   VEDTEKTER.forEach((kap,ki)=>{
     h+=`<button class="kap-btn" onclick="toggleKap(${ki})"><span>${esc(kap.title)}</span><span style="transform:${openKap===ki?'rotate(180deg)':'none'};transition:0.3s;font-size:18px">▼</span></button>`;
     h+=`<div class="kap-body${openKap===ki?' open':''}">`;
@@ -451,23 +469,19 @@ function renderViner(){
   let h=`<section class="section"><div class="flex-header"><div><h2 class="sec-title">Topplisten</h2><p class="sec-sub">Våre høyest rangerte viner</p></div>`;
   h+=`<button class="add-btn" onclick="toggleAddWine()">${showAddWine?"Avbryt":"+ Legg til vin"}</button></div>`;
   h+=`<div class="add-form${showAddWine?' open':''}"><div class="form-grid">`;
-  h+=`<input class="form-input" id="wf-name" placeholder="Vinnavn">`;
-  h+=`<input class="form-input" id="wf-producer" placeholder="Produsent">`;
-  h+=`<input class="form-input" id="wf-country" placeholder="Land">`;
-  h+=`<input class="form-input" id="wf-rating" placeholder="Poeng (0-100)" type="number" min="0" max="100">`;
+  h+=`<input class="form-input" id="wf-name" placeholder="Vinnavn"><input class="form-input" id="wf-producer" placeholder="Produsent">`;
+  h+=`<input class="form-input" id="wf-country" placeholder="Land"><input class="form-input" id="wf-rating" placeholder="Poeng (0-100)" type="number" min="0" max="100">`;
   h+=`<select class="form-input" id="wf-addedBy"><option value="">Lagt til av...</option>`;
   MEMBERS.forEach(m=>{h+=`<option value="${m.short}">${m.short}</option>`});
-  h+=`</select><input class="form-input" id="wf-event" placeholder="Vinkveld (f.eks. Q1 2025)">`;
-  h+=`</div><button class="submit-btn" onclick="addWine()">Legg til</button></div>`;
+  h+=`</select><input class="form-input" id="wf-event" placeholder="Vinkveld (f.eks. Q1 2025)"></div>`;
+  h+=`<button class="submit-btn" onclick="addWine()">Legg til</button></div>`;
   sorted.forEach((w,i)=>{
     const medal=i===0?"🥇":i===1?"🥈":i===2?"🥉":`#${i+1}`;
-    const key=w._key||w.id;
-    h+=`<div class="wine-card" style="animation-delay:${i*0.05}s">`;
-    h+=`<div class="wine-rank">${medal}</div><div class="wine-info"><div class="wine-name">${esc(w.name)}</div>`;
-    h+=`<div class="wine-detail">${esc(w.producer||"")} — ${esc(w.country||"")}</div>`;
-    h+=`<div class="wine-meta">Lagt til av ${esc(w.addedBy||"")} | ${esc(w.event||"")}</div></div>`;
+    h+=`<div class="wine-card"><div class="wine-rank">${medal}</div><div class="wine-info"><div class="wine-name">${esc(w.name)}</div>`;
+    h+=`<div class="wine-detail">${esc(w.producer)} — ${esc(w.country)}</div>`;
+    h+=`<div class="wine-meta">Lagt til av ${esc(w.addedBy)} | ${esc(w.event)}</div></div>`;
     h+=`<div class="wine-score"><div class="score-num">${w.rating}</div><div class="score-label">poeng</div></div>`;
-    h+=`<button class="del-btn" onclick="deleteWine('${key}')">×</button></div>`;
+    h+=`<button class="del-btn" onclick="deleteWine('${w._key}')">×</button></div>`;
   });
   if(!sorted.length)h+=`<p class="empty">Ingen viner lagt til ennå.</p>`;
   h+=`</section>`;
@@ -475,30 +489,25 @@ function renderViner(){
 }
 
 function renderMedlemmer(){
-  const roles=computeRoles();
-  const done=ALL_EVENTS.filter(e=>completed[e.id]);
+  const roles=computeRoles();const done=ALL_EVENTS.filter(e=>completed[e.id]);
   const stats=MEMBERS.map(m=>{
-    const attended=done.filter(e=>(rsvps[e.id]||{})[m.short]==="ja").length;
-    const last3=done.slice(-3),last5=done.slice(-5);
-    const a3=last3.filter(e=>(rsvps[e.id]||{})[m.short]==="ja").length;
-    const a5=last5.filter(e=>(rsvps[e.id]||{})[m.short]==="ja").length;
-    const role=getRole(m.short,roles);
-    return{...m,role,attended,total:done.length,a3,a5};
+    const att=done.filter(e=>(rsvps[e.id]||{})[m.short]==="ja").length;
+    const a3=done.slice(-3).filter(e=>(rsvps[e.id]||{})[m.short]==="ja").length;
+    const a5=done.slice(-5).filter(e=>(rsvps[e.id]||{})[m.short]==="ja").length;
+    return{...m,role:getRole(m.short,roles),att,total:done.length,a3,a5};
   });
-  const order={"Styreleder":0,"Styremedlem":1,"Bot-sjef":2,"Medlem":3};
-  stats.sort((a,b)=>(order[a.role]??3)-(order[b.role]??3)||b.attended-a.attended);
-
+  const ord={"Styreleder":0,"Styremedlem":1,"Bot-sjef":2,"Medlem":3};
+  stats.sort((a,b)=>(ord[a.role]??3)-(ord[b.role]??3)||b.att-a.att);
   let h=`<section class="section"><h2 class="sec-title">Medlemmer</h2><p class="sec-sub">Roller beregnes automatisk fra oppmøtehistorikk</p>`;
   if(!done.length)h+=`<div class="info-box">Ingen vinkvelder er markert som avholdt ennå. Marker vinkvelder som avholdt på forsiden og registrer oppmøte for å beregne roller automatisk.</div>`;
   h+=`<div class="mem-grid">`;
-  stats.forEach((m,i)=>{
-    const rc=roleColor(m.role),rb=roleBg(m.role);
-    const bc=m.role!=="Medlem"?rc+"33":"rgba(114,47,55,0.15)";
-    h+=`<div class="mem-card" style="border-color:${bc};animation-delay:${i*0.07}s"><div class="mem-top"><div class="mem-avatar">${m.short[0]}</div><div>`;
+  stats.forEach(m=>{
+    const rc=roleColor(m.role),rb=roleBg(m.role),bc=m.role!=="Medlem"?rc+"33":"rgba(114,47,55,0.15)";
+    h+=`<div class="mem-card" style="border-color:${bc}"><div class="mem-top"><div class="mem-avatar">${m.short[0]}</div><div>`;
     h+=`<div class="mem-name">${esc(m.name)}</div><div class="mem-role" style="color:${rc};background:${rb}">${m.role}</div></div></div>`;
     if(done.length){
-      const pct=m.total?Math.round(m.attended/m.total*100):0;
-      h+=`<div class="mem-stats"><div class="stat-row"><span>Totalt oppmøte</span><span class="stat-val">${m.attended}/${m.total}</span></div>`;
+      const pct=m.total?Math.round(m.att/m.total*100):0;
+      h+=`<div class="mem-stats"><div class="stat-row"><span>Totalt oppmøte</span><span class="stat-val">${m.att}/${m.total}</span></div>`;
       h+=`<div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>`;
       h+=`<div class="stat-small"><span>Siste 3: <strong>${m.a3}/${Math.min(3,done.length)}</strong></span>`;
       h+=`<span>Siste 5: <strong>${m.a5}/${Math.min(5,done.length)}</strong></span></div></div>`;
