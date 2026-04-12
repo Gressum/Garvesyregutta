@@ -34,7 +34,7 @@ input,select{font-family:'Source Sans 3',sans-serif}
 }
 
 .hero{position:relative;padding:80px 24px;text-align:center;border-bottom:1px solid rgba(114,47,55,0.2);overflow:hidden}
-.hero::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:url('bakgrunnen.png') center/cover no-repeat;filter:blur(3px);transform:scale(1.05);z-index:0}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:url('bakgrunn.png') center/cover no-repeat;filter:blur(3px);transform:scale(1.05);z-index:0}
 .hero::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(15,10,7,0.55);z-index:1}
 .hero>*{position:relative;z-index:2}
 .hero-sub{font-size:14px;color:#8a7a6a;letter-spacing:3px;text-transform:uppercase;margin-bottom:12px}
@@ -315,16 +315,37 @@ function debounceWrite(path,val,ms){
 
 // Firebase listeners
 db.ref("rsvps").on("value",s=>{rsvps=s.val()||{};_dirty.hjem=_dirty.medlemmer=true;maybeRender()});
-db.ref("wines").on("value",s=>{
-  const r=s.val();wines=r?Object.keys(r).map(k=>({...r[k],_key:k})):[];
-  wines.sort((a,b)=>b.rating-a.rating);_dirty.viner=true;maybeRender();
-});
 db.ref("completed").on("value",s=>{completed=s.val()||{};_dirty.hjem=_dirty.medlemmer=true;maybeRender()});
 db.ref("eventDetails").on("value",s=>{
   eventDetails=s.val()||{};_dirty.hjem=true;
   if(!dataLoaded){dataLoaded=true;_dirty={hjem:true,vedtekter:true,viner:true,medlemmer:true}}
   maybeRender();
 });
+db.ref("eventWines").on("value",s=>{window._evWines=s.val()||{};_dirty.viner=true;maybeRender()});
+db.ref("ratings").on("value",s=>{window._ratings=s.val()||{};_dirty.viner=true;maybeRender()});
+
+window._openWineEvent=null;
+function toggleWineEvent(eid){window._openWineEvent=window._openWineEvent===eid?null:eid;_dirty.viner=true;render()}
+
+function addEventWine(eid){
+  const n=document.getElementById("ew-name-"+eid).value.trim();
+  const p=document.getElementById("ew-producer-"+eid).value.trim();
+  const c=document.getElementById("ew-country-"+eid).value.trim();
+  const t=document.getElementById("ew-type-"+eid).value;
+  const v=document.getElementById("ew-vintage-"+eid).value.trim();
+  const pr=parseInt(document.getElementById("ew-price-"+eid).value)||0;
+  if(!n)return;
+  db.ref("eventWines/"+eid).push({name:n,producer:p,country:c,type:t,vintage:v,price:pr});
+}
+function deleteEventWine(eid,wk){db.ref("eventWines/"+eid+"/"+wk).remove();db.ref("ratings/"+eid+"/"+wk).remove()}
+function rateWine(eid,wk){
+  const sel=document.getElementById("rater-"+eid+"-"+wk);
+  const inp=document.getElementById("score-"+eid+"-"+wk);
+  const who=sel.value;const score=parseInt(inp.value);
+  if(!who||isNaN(score)||score<1||score>100)return;
+  db.ref("ratings/"+eid+"/"+wk+"/"+who).set(score);
+  inp.value="";
+}
 
 function maybeRender(){
   if(!dataLoaded)return;
@@ -345,20 +366,6 @@ function toggleRsvp(eid,short){
 function toggleCompleted(eid){if(completed[eid])db.ref("completed/"+eid).remove();else db.ref("completed/"+eid).set(true)}
 function updateEventDetail(eid,field,val){debounceWrite("eventDetails/"+eid+"/"+field,val,500)}
 function setEventHost(eid,val){db.ref("eventDetails/"+eid+"/host").set(val)}
-
-function addWine(){
-  const n=document.getElementById("wf-name").value.trim();
-  const p=document.getElementById("wf-producer").value.trim();
-  const c=document.getElementById("wf-country").value.trim();
-  const r=parseInt(document.getElementById("wf-rating").value);
-  const a=document.getElementById("wf-addedBy").value;
-  const e=document.getElementById("wf-event").value.trim();
-  const pr=parseInt(document.getElementById("wf-price").value)||0;
-  if(!n||isNaN(r))return;
-  db.ref("wines").push({name:n,producer:p,country:c,rating:r,addedBy:a,event:e,price:pr});
-  showAddWine=false;
-}
-function deleteWine(key){db.ref("wines/"+key).remove()}
 
 function getDoneIds(){return ALL_EVENTS.filter(e=>completed[e.id]).map(e=>e.id)}
 function computeRoles(){
@@ -387,7 +394,6 @@ function buildNav(){
 function nav(p){currentPage=p;expanded=null;showAddWine=false;openKap=null;menuOpen=false;document.getElementById("mobMenu").classList.remove("open");_dirty={hjem:true,vedtekter:true,viner:true,medlemmer:true};render()}
 function toggleMenu(){menuOpen=!menuOpen;document.getElementById("mobMenu").classList.toggle("open",menuOpen)}
 function toggleExpanded(eid){expanded=expanded===eid?null:eid;_dirty.hjem=true;render()}
-function toggleAddWine(){showAddWine=!showAddWine;_dirty.viner=true;render()}
 function toggleKap(i){openKap=openKap===i?null:i;_dirty.vedtekter=true;render()}
 
 function esc(s){if(!s)return"";const d=document.createElement("div");d.textContent=s;return d.innerHTML}
@@ -415,7 +421,7 @@ function render(){
 
 function renderHjem(){
   const cy=new Date().getFullYear(),cq=Math.ceil((new Date().getMonth()+1)/3);
-  let h=`<div class="hero"><p class="hero-sub">Velkommen til</p><h1 class="hero-title">Garvesyregutta</h1><p class="hero-tagline">Est. MMXXIV — Vin og venner siden 2024</p></div>`;
+  let h=`<div class="hero"><p class="hero-sub">Velkommen til</p><h1 class="hero-title">Garvesyregutta</h1><p class="hero-tagline">Est. MMXXIV — Vedtekter, vin og venner siden 2024</p></div>`;
   h+=`<section class="section"><h2 class="sec-title">Kommende vinkvelder</h2><p class="sec-sub">Trykk på en vinkveld for detaljer og oppmøte</p>`;
   SCHEDULE.forEach(yg=>{
     h+=`<div style="margin-bottom:40px"><h3 class="year-title">${yg.year}</h3><div class="ev-grid">`;
@@ -505,26 +511,128 @@ function renderVedtekter(){
 }
 
 function renderViner(){
-  const sorted=[...wines].sort((a,b)=>b.rating-a.rating);
-  let h=`<section class="section"><div class="flex-header"><div><h2 class="sec-title">Topplisten</h2><p class="sec-sub">Våre høyest rangerte viner</p></div>`;
-  h+=`<button class="add-btn" onclick="toggleAddWine()">${showAddWine?"Avbryt":"+ Legg til vin"}</button></div>`;
-  h+=`<div class="add-form${showAddWine?' open':''}"><div class="form-grid">`;
-  h+=`<input class="form-input" id="wf-name" placeholder="Vinnavn"><input class="form-input" id="wf-producer" placeholder="Produsent">`;
-  h+=`<input class="form-input" id="wf-country" placeholder="Land"><input class="form-input" id="wf-rating" placeholder="Poeng (0-100)" type="number" min="0" max="100">`;
-  h+=`<select class="form-input" id="wf-addedBy"><option value="">Lagt til av...</option>`;
-  MEMBERS.forEach(m=>{h+=`<option value="${m.short}">${m.short}</option>`});
-  h+=`</select><input class="form-input" id="wf-event" placeholder="Vinkveld (f.eks. Q1 2025)">`;
-  h+=`<input class="form-input" id="wf-price" placeholder="Pris (kr)" type="number" min="0"></div>`;
-  h+=`<button class="submit-btn" onclick="addWine()">Legg til</button></div>`;
-  sorted.forEach((w,i)=>{
-    const medal=i===0?"🥇":i===1?"🥈":i===2?"🥉":`#${i+1}`;
-    h+=`<div class="wine-card"><div class="wine-rank">${medal}</div><div class="wine-info"><div class="wine-name">${esc(w.name)}</div>`;
-    h+=`<div class="wine-detail">${esc(w.producer)} — ${esc(w.country)}${w.price?'&nbsp;&nbsp;·&nbsp;&nbsp;'+w.price+' kr':''}</div>`;
-    h+=`<div class="wine-meta">Lagt til av ${esc(w.addedBy)} | ${esc(w.event)}</div></div>`;
-    h+=`<div class="wine-score"><div class="score-num">${w.rating}</div><div class="score-label">poeng</div></div>`;
-    h+=`<button class="del-btn" onclick="deleteWine('${w._key}')">×</button></div>`;
+  const evWines=window._evWines||{};
+  const ratings=window._ratings||{};
+
+  // Calculate overall leaderboard
+  const allWines=[];
+  ALL_EVENTS.forEach(ev=>{
+    const wines=evWines[ev.id]||{};
+    Object.keys(wines).forEach(wk=>{
+      const w=wines[wk];
+      const wr=ratings[ev.id]?ratings[ev.id][wk]||{}:{};
+      const scores=Object.values(wr).filter(v=>typeof v==='number');
+      const avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length*10)/10:0;
+      allWines.push({...w,_eid:ev.id,_wk:wk,avg,votes:scores.length,q:ev.q,year:ev.year});
+    });
   });
-  if(!sorted.length)h+=`<p class="empty">Ingen viner lagt til ennå.</p>`;
+  allWines.sort((a,b)=>b.avg-a.avg||b.votes-a.votes);
+
+  let h=`<section class="section">`;
+  h+=`<h2 class="sec-title">Topplisten</h2><p class="sec-sub">Samlet rangering fra alle vinkvelder</p>`;
+
+  // Overall leaderboard
+  if(allWines.filter(w=>w.votes).length){
+    const ranked=allWines.filter(w=>w.votes);
+    ranked.forEach((w,i)=>{
+      const medal=i===0?"🥇":i===1?"🥈":i===2?"🥉":`#${i+1}`;
+      const typeColor=w.type==="Rødvin"?"#a85454":w.type==="Hvitvin"?"#c9a84c":w.type==="Rosé"?"#c97a8a":w.type==="Musserende"?"#8a9a6a":w.type==="Dessertvin"?"#b8956a":"#8a7a6a";
+      h+=`<div class="wine-card"><div class="wine-rank">${medal}</div><div class="wine-info">`;
+      h+=`<div class="wine-name">${esc(w.name)}${w.vintage?' <span style="color:#8a7a6a;font-weight:400;font-size:14px">'+esc(w.vintage)+'</span>':''}</div>`;
+      h+=`<div class="wine-detail">${esc(w.producer||"")}${w.country?" — "+esc(w.country):""}${w.price?" · "+w.price+" kr":""}</div>`;
+      h+=`<div class="wine-meta"><span style="color:${typeColor}">${esc(w.type||"")}</span> · ${esc(w.q)} ${w.year} · ${w.votes} stemmer</div>`;
+      h+=`</div><div class="wine-score"><div class="score-num">${w.avg}</div><div class="score-label">snitt</div></div></div>`;
+    });
+  } else {
+    h+=`<p class="empty" style="padding:20px">Ingen viner er rangert ennå. Legg inn viner på en vinkveld og gi poeng!</p>`;
+  }
+
+  // Per-event wine lists
+  h+=`<h2 class="sec-title" style="margin-top:48px">Vinkvelder</h2><p class="sec-sub">Trykk på en vinkveld for å legge inn viner og gi poeng</p>`;
+
+  SCHEDULE.forEach(yg=>{
+    const hasEvents=yg.events.some(ev=>{const w=evWines[ev.id];return w&&Object.keys(w).length});
+    const isDoneYear=yg.events.some(ev=>completed[ev.id]);
+    if(!isDoneYear&&!hasEvents)return;
+
+    h+=`<h3 class="year-title">${yg.year}</h3>`;
+    yg.events.forEach(baseEv=>{
+      const ev=getEv(baseEv.id);
+      if(!completed[baseEv.id]&&!(evWines[baseEv.id]&&Object.keys(evWines[baseEv.id]).length))return;
+      const isOpen=window._openWineEvent===baseEv.id;
+      const wines=evWines[baseEv.id]||{};
+      const wineKeys=Object.keys(wines);
+
+      h+=`<div style="margin-bottom:8px">`;
+      h+=`<button class="kap-btn" onclick="toggleWineEvent('${baseEv.id}')"><span>🍷 ${baseEv.q} — ${esc(ev.host)}</span>`;
+      h+=`<span style="display:flex;align-items:center;gap:12px"><span style="font-size:13px;color:#8a7a6a;font-family:'Source Sans 3',sans-serif;font-weight:400">${wineKeys.length} viner</span>`;
+      h+=`<span style="transform:${isOpen?'rotate(180deg)':'none'};transition:0.3s;font-size:18px">▼</span></span></button>`;
+
+      if(isOpen){
+        h+=`<div style="background:rgba(30,14,20,0.7);border:1px solid rgba(114,47,55,0.2);border-top:none;border-radius:0 0 10px 10px;padding:16px">`;
+
+        // Add wine form
+        h+=`<div style="margin-bottom:16px">`;
+        h+=`<div style="font-size:11px;color:#8a7a6a;text-transform:uppercase;letter-spacing:1.5px;font-weight:600;margin-bottom:8px">Legg til vin</div>`;
+        h+=`<div class="detail-grid">`;
+        h+=`<div class="detail-field"><span class="detail-label">Navn</span><input class="detail-input" id="ew-name-${baseEv.id}" placeholder="Vinnavn"></div>`;
+        h+=`<div class="detail-field"><span class="detail-label">Produsent</span><input class="detail-input" id="ew-producer-${baseEv.id}" placeholder="Produsent"></div>`;
+        h+=`<div class="detail-field"><span class="detail-label">Land</span><input class="detail-input" id="ew-country-${baseEv.id}" placeholder="Land"></div>`;
+        h+=`<div class="detail-field"><span class="detail-label">Type</span><select class="detail-select" id="ew-type-${baseEv.id}"><option value="">Velg...</option><option>Rødvin</option><option>Hvitvin</option><option>Rosé</option><option>Musserende</option><option>Dessertvin</option><option>Oransjevin</option></select></div>`;
+        h+=`<div class="detail-field"><span class="detail-label">Årgang</span><input class="detail-input" id="ew-vintage-${baseEv.id}" placeholder="f.eks. 2019"></div>`;
+        h+=`<div class="detail-field"><span class="detail-label">Pris (kr)</span><input class="detail-input" id="ew-price-${baseEv.id}" type="number" placeholder="Pris"></div>`;
+        h+=`</div>`;
+        h+=`<button class="submit-btn" style="margin-top:8px" onclick="addEventWine('${baseEv.id}')">Legg til vin</button>`;
+        h+=`</div>`;
+
+        // Wine list with ratings
+        if(wineKeys.length){
+          h+=`<div style="font-size:11px;color:#8a7a6a;text-transform:uppercase;letter-spacing:1.5px;font-weight:600;margin:16px 0 8px">Viner denne kvelden</div>`;
+          wineKeys.forEach(wk=>{
+            const w=wines[wk];
+            const wr=(ratings[baseEv.id]||{})[wk]||{};
+            const scores=Object.values(wr).filter(v=>typeof v==='number');
+            const avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length*10)/10:0;
+            const typeColor=w.type==="Rødvin"?"#a85454":w.type==="Hvitvin"?"#c9a84c":w.type==="Rosé"?"#c97a8a":w.type==="Musserende"?"#8a9a6a":w.type==="Dessertvin"?"#b8956a":"#8a7a6a";
+
+            h+=`<div style="background:rgba(45,21,32,0.3);border:1px solid rgba(114,47,55,0.15);border-radius:10px;padding:16px;margin-bottom:8px">`;
+            h+=`<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px">`;
+            h+=`<div style="flex:1;min-width:200px">`;
+            h+=`<div class="wine-name">${esc(w.name)}${w.vintage?' <span style="color:#8a7a6a;font-weight:400;font-size:14px">'+esc(w.vintage)+'</span>':''}</div>`;
+            h+=`<div class="wine-detail">${esc(w.producer||"")}${w.country?" — "+esc(w.country):""}${w.price?" · "+w.price+" kr":""}</div>`;
+            h+=`<div style="margin-top:4px"><span style="font-size:12px;color:${typeColor}">${esc(w.type||"Ikke angitt")}</span></div>`;
+            h+=`</div>`;
+            if(scores.length){
+              h+=`<div style="text-align:center"><div class="score-num">${avg}</div><div class="score-label">${scores.length} stemmer</div></div>`;
+            }
+            h+=`</div>`;
+
+            // Rating input
+            h+=`<div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(114,47,55,0.15)">`;
+            h+=`<div style="font-size:11px;color:#8a7a6a;margin-bottom:6px">Gi din poengsum (1-100):</div>`;
+            h+=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">`;
+            h+=`<select class="detail-select" style="width:auto;min-width:120px" id="rater-${baseEv.id}-${wk}">`;
+            MEMBERS.forEach(m=>{
+              const hasRated=wr[m.short]!==undefined;
+              h+=`<option value="${m.short}"${hasRated?' disabled':''}>${m.short}${hasRated?' ✓':''}</option>`;
+            });
+            h+=`</select>`;
+            h+=`<input class="detail-input" style="width:80px" type="number" min="1" max="100" placeholder="1-100" id="score-${baseEv.id}-${wk}">`;
+            h+=`<button class="submit-btn" style="padding:8px 16px" onclick="rateWine('${baseEv.id}','${wk}')">Stem</button>`;
+            h+=`<button class="del-btn" style="margin-left:auto" onclick="deleteEventWine('${baseEv.id}','${wk}')" title="Slett vin">×</button>`;
+            h+=`</div>`;
+            if(scores.length){
+              h+=`<div style="margin-top:8px;font-size:12px;color:#6a8a5a">${scores.length} av ${MEMBERS.length} har stemt</div>`;
+            }
+            h+=`</div></div>`;
+          });
+        }
+        h+=`</div>`;
+      }
+      h+=`</div>`;
+    });
+  });
+
   h+=`</section>`;
   document.getElementById("page-viner").innerHTML=h;
 }
