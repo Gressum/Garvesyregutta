@@ -442,10 +442,24 @@ async function fetchVinmonopolet(eid){
         else if(lurl.includes("musserende"))type="Musserende";
       }
 
-      // Step 5: Try to get country from URL path
+      // Step 5: Try to get country + region from URL path
       if(!country){
-        const landMatch=urlPath.match(/\/Land\/([^\/]+)/i);
-        if(landMatch)country=landMatch[1].replace(/-/g," ").replace(/%C3%B8/gi,"ø").replace(/%C3%A6/gi,"æ").replace(/%C3%A5/gi,"å");
+        const landMatch=urlPath.match(/\/Land\/(.+?)\/p\/\d+/i);
+        if(landMatch){
+          const parts=landMatch[1].split("/");
+          parts.pop(); // remove product slug
+          country=parts.map(p=>p.replace(/-/g," ")).join(", ");
+        }
+      } else {
+        // Enrich country with region from URL if API only gave country name
+        const landMatch=urlPath.match(/\/Land\/(.+?)\/p\/\d+/i);
+        if(landMatch){
+          const parts=landMatch[1].split("/");
+          parts.pop(); // remove product slug
+          if(parts.length>1){
+            country=parts.map(p=>p.replace(/-/g," ")).join(", ");
+          }
+        }
       }
 
     } else if(isSB){
