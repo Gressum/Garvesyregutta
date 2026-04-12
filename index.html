@@ -394,9 +394,15 @@ async function fetchVinmonopolet(eid){
           const data=JSON.parse(raw);
           if(data.productSearchResult&&data.productSearchResult.products&&data.productSearchResult.products.length){
             const p=data.productSearchResult.products[0];
-            const fn=p.name||"";
-            const vm=fn.match(/(\d{4})\s*$/);vintage=vm?vm[1]:"";
-            name=vintage?fn.replace(/\s*\d{4}\s*$/,"").trim():fn;
+            // Try multiple name fields
+            const fn=p.productShortName||p.name||"";
+            if(fn&&!fn.toLowerCase().includes("nettleser")&&!fn.toLowerCase().includes("browser")){
+              const vm=fn.match(/(\d{4})\s*$/);vintage=vm?vm[1]:"";
+              name=vintage?fn.replace(/\s*\d{4}\s*$/,"").trim():fn;
+            }
+            // Vintage from dedicated field
+            if(!vintage&&p.year)vintage=String(p.year);
+            if(!vintage&&p.vintage)vintage=String(p.vintage);
             price=p.price?Math.round(p.price.value||0):0;
             producer=(p.main_producer&&p.main_producer.name)||"";
             country=(p.main_country&&p.main_country.name)||"";
@@ -404,6 +410,18 @@ async function fetchVinmonopolet(eid){
             type={"rødvin":"Rødvin","hvitvin":"Hvitvin","rosévin":"Rosé","musserende vin":"Musserende","sterkvin":"Dessertvin"}[cat]||"";
           }
         }catch(e){}
+      }
+
+      // Fallback: extract name and vintage from URL if missing
+      if(!name||name.toLowerCase().includes("nettleser")){
+        const urlPath=decodeURIComponent(url).replace(/\+/g," ");
+        const slugMatch=urlPath.match(/\/([^\/]+)\/p\/\d+/);
+        if(slugMatch){
+          let slug=slugMatch[1].replace(/-/g," ");
+          const vm=slug.match(/(\d{4})\s*$/);
+          if(vm&&!vintage)vintage=vm[1];
+          name=slug.replace(/\s*\d{4}\s*$/,"").trim();
+        }
       }
 
       // Strategy 2: Scrape HTML page
