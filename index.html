@@ -355,72 +355,74 @@ async function fetchVinmonopolet(eid){
   const isVinmonopolet=url.includes("vinmonopolet.no");
   const isSystembolaget=url.includes("systembolaget.se");
   if(!url||(!isVinmonopolet&&!isSystembolaget)){status.innerHTML=`<span style="color:#a85454">Lim inn en lenke fra Vinmonopolet eller Systembolaget</span>`;return}
-  status.innerHTML=`<span style="color:#c9a84c">Henter fra ${isVinmonopolet?'Vinmonopolet':'Systembolaget'}...</span>`;
+  const src=isVinmonopolet?"Vinmonopolet":"Systembolaget";
+  status.innerHTML=`<span style="color:#c9a84c">Henter fra ${src}...</span>`;
   btn.disabled=true;
+
+  // Try multiple CORS proxies
+  const proxies=[
+    {url:"https://api.allorigins.win/get?url="+encodeURIComponent(url),json:true,field:"contents"},
+    {url:"https://corsproxy.io/?url="+encodeURIComponent(url),json:false},
+    {url:"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(url),json:false},
+  ];
+
+  let html="";
+  for(const proxy of proxies){
+    try{
+      const res=await fetch(proxy.url,{signal:AbortSignal.timeout(8000)});
+      if(!res.ok)continue;
+      if(proxy.json){const d=await res.json();html=d[proxy.field]||""}
+      else{html=await res.text()}
+      if(html.length>500)break;
+      html="";
+    }catch(e){continue}
+  }
+
+  if(!html){
+    status.innerHTML=`<span style="color:#a85454">Kunne ikke hente data. Prøv igjen eller fyll inn manuelt.</span>`;
+    btn.disabled=false;return;
+  }
+
   try{
-    const res=await fetch("https://api.allorigins.win/get?url="+encodeURIComponent(url));
-    const data=await res.json();
-    const html=data.contents||"";
     let name="",producer="",country="",type="",vintage="",price="";
 
     if(isVinmonopolet){
-      // Name from h1
       const h1Match=html.match(/<h1[^>]*>([^<]+)<\/h1>/i);
       const fullName=h1Match?h1Match[1].trim():"";
       const vintageMatch=fullName.match(/(\d{4})\s*$/);
       vintage=vintageMatch?vintageMatch[1]:"";
       name=vintage?fullName.replace(/\s*\d{4}\s*$/,"").trim():fullName;
 
-      // Price
       const priceMatch=html.match(/Kr\s*([\d\s,.]+)/);
       if(priceMatch)price=Math.round(parseFloat(priceMatch[1].replace(/\s/g,"").replace(",",".")));
 
-      // Type
       const typeMatch=html.match(/Varetype<\/[^>]+>\s*<[^>]+>([^<]+)/i);
       if(typeMatch){const t=typeMatch[1].trim().toLowerCase();
         type={"rødvin":"Rødvin","hvitvin":"Hvitvin","rosévin":"Rosé","musserende vin":"Musserende","sterkvin":"Dessertvin"}[t]||typeMatch[1].trim()}
 
-      // Country
       const countryMatch=html.match(/Land, distrikt<\/[^>]+>[\s\S]*?<a[^>]*>([^<]+)/i);
       if(countryMatch)country=countryMatch[1].trim();
 
-      // Producer
       const prodMatch=html.match(/Produsent<\/[^>]+>[\s\S]*?<a[^>]*>([^<]+)/i);
       if(prodMatch)producer=prodMatch[1].trim();
 
     } else if(isSystembolaget){
-      // Name from h1
       const h1Match=html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
       let fullName=h1Match?h1Match[1].replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim():"";
       const vintageMatch=fullName.match(/,?\s*(\d{4})\s*$/);
       vintage=vintageMatch?vintageMatch[1]:"";
       name=vintage?fullName.replace(/,?\s*\d{4}\s*$/,"").trim():fullName;
 
-      // Price (SEK)
       const priceMatch=html.match(/(\d+):-/)||html.match(/(\d+)\s*kronor/);
       if(priceMatch)price=parseInt(priceMatch[1]);
 
-      // Type from breadcrumbs
-      const typeMap={"rött vin":"Rødvin","vitt vin":"Hvitvin","rosévin":"Rosé","rosé":"Rosé","mousserande vin":"Musserende"};
-      const bcMatch=html.match(/sortiment\/vin\/([\w-]+)\//i);
-      if(bcMatch){const t=bcMatch[1].replace(/-/g," ").toLowerCase();
-        for(let k in typeMap){if(t.includes(k.split(" ")[0])){type=typeMap[k];break}}}
-      if(!type){
-        if(html.match(/Rött vin/i))type="Rødvin";
-        else if(html.match(/Vitt vin/i))type="Hvitvin";
-        else if(html.match(/Rosévin/i))type="Rosé";
-        else if(html.match(/Mousserande/i))type="Musserende";
-      }
+      const typeMap={"rött":"Rødvin","vitt":"Hvitvin","rosé":"Rosé","mousserande":"Musserende"};
+      for(let k in typeMap){if(html.toLowerCase().includes(k+" vin")||html.toLowerCase().includes(k+"vin")){type=typeMap[k];break}}
 
-      // Country from breadcrumb links
       const countryMatch=html.match(/sortiment\/([\w-]+)\/"/i);
       if(countryMatch){country=countryMatch[1].charAt(0).toUpperCase()+countryMatch[1].slice(1).replace(/-/g," ")}
-
-      // Producer - often the first part of the name before region
-      // Systembolaget doesn't always list producer separately, so use name
     }
 
-    // Fill form
     const setVal=(id,v)=>{const el=document.getElementById(id);if(el&&v)el.value=v};
     setVal("ew-name-"+eid,name);
     if(producer)setVal("ew-producer-"+eid,producer);
@@ -431,11 +433,10 @@ async function fetchVinmonopolet(eid){
     const typeEl=document.getElementById("ew-type-"+eid);
     if(typeEl&&type){for(let o of typeEl.options){if(o.value===type||o.text===type){typeEl.value=o.value;break}}}
 
-    const src=isVinmonopolet?"Vinmonopolet":"Systembolaget";
     const currency=isSystembolaget?" SEK":" kr";
     status.innerHTML=`<span style="color:#6a8a5a">✓ Hentet fra ${src}: ${esc(name)}${vintage?" ("+vintage+")":""}${price?" — "+price+currency:""}</span>`;
   }catch(e){
-    status.innerHTML=`<span style="color:#a85454">Kunne ikke hente data. Prøv igjen eller fyll inn manuelt.</span>`;
+    status.innerHTML=`<span style="color:#a85454">Kunne ikke tolke data. Prøv igjen eller fyll inn manuelt.</span>`;
   }
   btn.disabled=false;
 }
