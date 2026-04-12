@@ -386,7 +386,17 @@ async function fetchVinmonopolet(eid){
       if(!pidM){status.innerHTML=`<span style="color:#a85454">Fant ikke produkt-ID i lenken. Bruk en lenke som inneholder /p/XXXXXXX</span>`;btn.disabled=false;return}
       const pid=pidM[1];
 
-      // Strategy 1: Try Vinmonopolet internal search API (returns JSON)
+      // Step 1: Always extract name + vintage from URL (reliable baseline)
+      const urlPath=decodeURIComponent(url).replace(/\+/g," ");
+      const slugMatch=urlPath.match(/\/([^\/]+)\/p\/\d+/);
+      if(slugMatch){
+        let slug=slugMatch[1].replace(/-/g," ");
+        const vm=slug.match(/(\d{4})\s*$/);
+        if(vm)vintage=vm[1];
+        name=slug.replace(/\s*\d{4}\s*$/,"").trim();
+      }
+
+      // Step 2: Try API to get producer, country, type, price (and better name if available)
       const apiUrl="https://www.vinmonopolet.no/vmpws/v2/vmp/search?searchType=product&q="+pid+"&fields=FULL";
       let raw=await fetchViaCors(apiUrl);
       if(raw){
@@ -394,46 +404,48 @@ async function fetchVinmonopolet(eid){
           const data=JSON.parse(raw);
           if(data.productSearchResult&&data.productSearchResult.products&&data.productSearchResult.products.length){
             const p=data.productSearchResult.products[0];
-            // Try multiple name fields
-            const fn=p.productShortName||p.name||"";
-            if(fn&&!fn.toLowerCase().includes("nettleser")&&!fn.toLowerCase().includes("browser")){
-              const vm=fn.match(/(\d{4})\s*$/);vintage=vm?vm[1]:"";
-              name=vintage?fn.replace(/\s*\d{4}\s*$/,"").trim():fn;
+            // Only use API name if it's valid (not browser warning)
+            const apiName=p.productShortName||p.name||"";
+            if(apiName&&apiName.length>2&&!apiName.toLowerCase().includes("nettleser")&&!apiName.toLowerCase().includes("browser")&&!apiName.toLowerCase().includes("utdatert")){
+              const vm=apiName.match(/(\d{4})\s*$/);
+              if(vm)vintage=vm[1];
+              name=apiName.replace(/\s*\d{4}\s*$/,"").trim();
             }
-            // Vintage from dedicated field
             if(!vintage&&p.year)vintage=String(p.year);
             if(!vintage&&p.vintage)vintage=String(p.vintage);
-            price=p.price?Math.round(p.price.value||0):0;
-            producer=(p.main_producer&&p.main_producer.name)||"";
-            country=(p.main_country&&p.main_country.name)||"";
+            if(p.price)price=Math.round(p.price.value||0);
+            if(p.main_producer&&p.main_producer.name)producer=p.main_producer.name;
+            if(p.main_country&&p.main_country.name)country=p.main_country.name;
             const cat=((p.main_category&&p.main_category.name)||"").toLowerCase();
             type={"rødvin":"Rødvin","hvitvin":"Hvitvin","rosévin":"Rosé","musserende vin":"Musserende","sterkvin":"Dessertvin"}[cat]||"";
           }
         }catch(e){}
       }
 
-      // Fallback: extract name and vintage from URL if missing
-      if(!name||name.toLowerCase().includes("nettleser")){
-        const urlPath=decodeURIComponent(url).replace(/\+/g," ");
-        const slugMatch=urlPath.match(/\/([^\/]+)\/p\/\d+/);
-        if(slugMatch){
-          let slug=slugMatch[1].replace(/-/g," ");
-          const vm=slug.match(/(\d{4})\s*$/);
-          if(vm&&!vintage)vintage=vm[1];
-          name=slug.replace(/\s*\d{4}\s*$/,"").trim();
+      // Step 3: If still missing data, try HTML scrape
+      if(!producer||!price){
+        let raw2=await fetchViaCors(url);
+        if(raw2){
+          if(!price){const pm=raw2.match(/Kr\s*([\d\s,.]+)/);if(pm)price=Math.round(parseFloat(pm[1].replace(/\s/g,"").replace(",",".")))}
+          if(!type){const tm=raw2.match(/Varetype<\/[^>]+>\s*<[^>]+>([^<]+)/i);if(tm){const t=tm[1].trim().toLowerCase();type={"rødvin":"Rødvin","hvitvin":"Hvitvin","rosévin":"Rosé","musserende vin":"Musserende","sterkvin":"Dessertvin"}[t]||""}}
+          if(!country){const cm=raw2.match(/Land, distrikt<\/[^>]+>[\s\S]*?<a[^>]*>([^<]+)/i);if(cm)country=cm[1].trim()}
+          if(!producer){const pdm=raw2.match(/Produsent<\/[^>]+>[\s\S]*?<a[^>]*>([^<]+)/i);if(pdm)producer=pdm[1].trim()}
         }
       }
 
-      // Strategy 2: Scrape HTML page
-      if(!name){
-        raw=await fetchViaCors(url);
-        if(raw){
-          const hm=raw.match(/<h1[^>]*>([^<]+)<\/h1>/i);if(hm){const fn=hm[1].trim();const vm=fn.match(/(\d{4})\s*$/);vintage=vm?vm[1]:"";name=vintage?fn.replace(/\s*\d{4}\s*$/,"").trim():fn}
-          const pm=raw.match(/Kr\s*([\d\s,.]+)/);if(pm)price=Math.round(parseFloat(pm[1].replace(/\s/g,"").replace(",",".")));
-          const tm=raw.match(/Varetype<\/[^>]+>\s*<[^>]+>([^<]+)/i);if(tm){const t=tm[1].trim().toLowerCase();type={"rødvin":"Rødvin","hvitvin":"Hvitvin","rosévin":"Rosé","musserende vin":"Musserende","sterkvin":"Dessertvin"}[t]||""}
-          const cm=raw.match(/Land, distrikt<\/[^>]+>[\s\S]*?<a[^>]*>([^<]+)/i);if(cm)country=cm[1].trim();
-          const pdm=raw.match(/Produsent<\/[^>]+>[\s\S]*?<a[^>]*>([^<]+)/i);if(pdm)producer=pdm[1].trim();
-        }
+      // Step 4: Try to guess type from URL if still missing
+      if(!type){
+        const lurl=url.toLowerCase();
+        if(lurl.includes("rødvin")||lurl.includes("r%c3%b8dvin"))type="Rødvin";
+        else if(lurl.includes("hvitvin"))type="Hvitvin";
+        else if(lurl.includes("ros%c3%a9")||lurl.includes("rosévin"))type="Rosé";
+        else if(lurl.includes("musserende"))type="Musserende";
+      }
+
+      // Step 5: Try to get country from URL path
+      if(!country){
+        const landMatch=urlPath.match(/\/Land\/([^\/]+)/i);
+        if(landMatch)country=landMatch[1].replace(/-/g," ").replace(/%C3%B8/gi,"ø").replace(/%C3%A6/gi,"æ").replace(/%C3%A5/gi,"å");
       }
 
     } else if(isSB){
