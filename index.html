@@ -34,7 +34,7 @@ input,select{font-family:'Source Sans 3',sans-serif}
 }
 
 .hero{position:relative;padding:80px 24px;text-align:center;border-bottom:1px solid rgba(114,47,55,0.2);overflow:hidden}
-.hero::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:url('bakgrunn.png') center/cover no-repeat;filter:blur(3px);transform:scale(1.05);z-index:0}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:url('bakgrunnen.png') center/cover no-repeat;filter:blur(3px);transform:scale(1.05);z-index:0}
 .hero::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(15,10,7,0.55);z-index:1}
 .hero>*{position:relative;z-index:2}
 .hero-sub{font-size:14px;color:#8a7a6a;letter-spacing:3px;text-transform:uppercase;margin-bottom:12px}
@@ -304,8 +304,16 @@ let _dirty={}; // track which pages need re-render
 let _inputFocused=false;
 
 // Track focus to avoid re-rendering while typing
-document.addEventListener("focusin",e=>{if(e.target.matches(".detail-input,.detail-select"))_inputFocused=true});
-document.addEventListener("focusout",e=>{if(e.target.matches(".detail-input,.detail-select")){_inputFocused=false;render()}});
+let _focusTimer=null;
+document.addEventListener("focusin",e=>{
+  if(e.target.matches("input,select")){clearTimeout(_focusTimer);_inputFocused=true}
+});
+document.addEventListener("focusout",e=>{
+  if(e.target.matches("input,select")){
+    clearTimeout(_focusTimer);
+    _focusTimer=setTimeout(()=>{_inputFocused=false;if(Object.keys(_dirty).length)render()},200);
+  }
+});
 
 let _debounce={};
 function debounceWrite(path,val,ms){
