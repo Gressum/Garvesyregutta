@@ -531,7 +531,7 @@ function renderViner(){
       const wr=ratings[ev.id]?ratings[ev.id][wk]||{}:{};
       const scores=Object.values(wr).filter(v=>typeof v==='number');
       const avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length*10)/10:0;
-      allWines.push({...w,_eid:ev.id,_wk:wk,avg,votes:scores.length,q:ev.q,year:ev.year});
+      allWines.push({...w,_eid:ev.id,_wk:wk,avg,votes:scores.length,q:ev.q,year:ev.year,host:getEv(ev.id).host});
     });
   });
   allWines.sort((a,b)=>b.avg-a.avg||b.votes-a.votes);
@@ -541,16 +541,85 @@ function renderViner(){
 
   // Overall leaderboard
   if(allWines.filter(w=>w.votes).length){
-    const ranked=allWines.filter(w=>w.votes);
-    ranked.forEach((w,i)=>{
+    if(!window._openLeaderWine)window._openLeaderWine=null;
+    if(window._showFullList===undefined)window._showFullList=false;
+    if(window._wineFilter===undefined)window._wineFilter=null;
+    if(window._wineSort===undefined)window._wineSort="rating";
+
+    // Filter & sort controls
+    const types=["Alle","Rødvin","Hvitvin","Rosé","Musserende","Dessertvin","Oransjevin"];
+    const typeColors={"Alle":"#f5e6d3","Rødvin":"#a85454","Hvitvin":"#c9a84c","Rosé":"#c97a8a","Musserende":"#8a9a6a","Dessertvin":"#b8956a","Oransjevin":"#c97a4a"};
+    h+=`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center">`;
+    types.forEach(t=>{
+      const active=(t==="Alle"&&!window._wineFilter)||(window._wineFilter===t);
+      h+=`<button onclick="window._wineFilter=${t==='Alle'?'null':"'"+t+"'"};window._showFullList=false;_dirty.viner=true;render()" style="background:${active?'rgba(114,47,55,0.3)':'rgba(255,255,255,0.03)'};border:1px solid ${active?typeColors[t]+'66':'rgba(255,255,255,0.06)'};color:${active?typeColors[t]:'#5a4a3a'};padding:6px 14px;border-radius:20px;font-size:12px;font-weight:${active?'600':'400'};cursor:pointer;transition:0.2s">${t}</button>`;
+    });
+    h+=`<select onchange="window._wineSort=this.value;_dirty.viner=true;render()" style="margin-left:auto;background:rgba(15,10,7,0.5);border:1px solid rgba(114,47,55,0.25);border-radius:6px;padding:6px 10px;color:#b8a898;font-size:12px;outline:none;cursor:pointer">`;
+    h+=`<option value="rating"${window._wineSort==="rating"?" selected":""}>Sorter: Poeng</option>`;
+    h+=`<option value="price_low"${window._wineSort==="price_low"?" selected":""}>Sorter: Pris lav-høy</option>`;
+    h+=`<option value="price_high"${window._wineSort==="price_high"?" selected":""}>Sorter: Pris høy-lav</option>`;
+    h+=`</select></div>`;
+    if(window._maxPrice===undefined)window._maxPrice="";
+    h+=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">`;
+    h+=`<span style="font-size:12px;color:#8a7a6a">Maks pris:</span>`;
+    h+=`<input type="number" min="0" step="50" placeholder="Alle priser" value="${window._maxPrice}" oninput="window._maxPrice=this.value;window._showFullList=false;_dirty.viner=true;render()" style="width:110px;background:rgba(15,10,7,0.5);border:1px solid rgba(114,47,55,0.25);border-radius:6px;padding:6px 10px;color:#f5e6d3;font-size:13px;outline:none">`;
+    if(window._maxPrice){h+=`<span style="font-size:12px;color:#c9a84c">Under ${window._maxPrice} kr</span>`}
+    h+=`</div>`;
+
+    let ranked=allWines.filter(w=>w.votes);
+    if(window._wineFilter)ranked=ranked.filter(w=>w.type===window._wineFilter);
+    if(window._maxPrice)ranked=ranked.filter(w=>w.price&&w.price<=parseInt(window._maxPrice));
+    if(window._wineSort==="price_low")ranked.sort((a,b)=>(a.price||9999)-(b.price||9999));
+    else if(window._wineSort==="price_high")ranked.sort((a,b)=>(b.price||0)-(a.price||0));
+    else ranked.sort((a,b)=>b.avg-a.avg||b.votes-a.votes);
+
+    const showCount=window._showFullList?ranked.length:Math.min(3,ranked.length);
+    const podiumColors=["#c9a84c","#a8a8a8","#b87333"];
+    const podiumBg=["rgba(201,168,76,0.08)","rgba(168,168,168,0.06)","rgba(184,115,51,0.06)"];
+
+    for(let i=0;i<showCount;i++){
+      const w=ranked[i];
       const medal=i===0?"🥇":i===1?"🥈":i===2?"🥉":`#${i+1}`;
       const typeColor=w.type==="Rødvin"?"#a85454":w.type==="Hvitvin"?"#c9a84c":w.type==="Rosé"?"#c97a8a":w.type==="Musserende"?"#8a9a6a":w.type==="Dessertvin"?"#b8956a":"#8a7a6a";
-      h+=`<div class="wine-card"><div class="wine-rank">${medal}</div><div class="wine-info">`;
-      h+=`<div class="wine-name">${esc(w.name)}${w.vintage?' <span style="color:#8a7a6a;font-weight:400;font-size:14px">'+esc(w.vintage)+'</span>':''}</div>`;
-      h+=`<div class="wine-detail">${esc(w.producer||"")}${w.country?" — "+esc(w.country):""}${w.price?" · "+w.price+" kr":""}</div>`;
-      h+=`<div class="wine-meta"><span style="color:${typeColor}">${esc(w.type||"")}</span> · ${esc(w.q)} ${w.year} · ${w.votes} stemmer</div>`;
-      h+=`</div><div class="wine-score"><div class="score-num">${w.avg}</div><div class="score-label">snitt</div></div></div>`;
-    });
+      const wid=w._eid+"_"+w._wk;
+      const isOpen=window._openLeaderWine===wid;
+      const isPodium=i<3;
+      const borderC=isPodium?podiumColors[i]+"55":"rgba(114,47,55,0.15)";
+      const bgC=isPodium?podiumBg[i]:"";
+
+      h+=`<div style="margin-bottom:${isPodium?'12':'8'}px">`;
+      h+=`<div class="wine-card" style="cursor:pointer;margin-bottom:0;border-color:${borderC};${bgC?'background:'+bgC+';':''}${isPodium?'padding:20px 20px;':''}${isOpen?'border-radius:10px 10px 0 0':''}" onclick="window._openLeaderWine=window._openLeaderWine==='${wid}'?null:'${wid}';_dirty.viner=true;render()">`;
+      h+=`<div class="wine-rank" style="${isPodium?'font-size:28px':'font-size:22px'}">${medal}</div><div class="wine-info">`;
+      h+=`<div class="wine-name" style="${isPodium?'font-size:19px':''}">${esc(w.name)}${w.vintage?' <span style="color:#8a7a6a;font-weight:400;font-size:14px">'+esc(w.vintage)+'</span>':''}</div>`;
+      h+=`<div class="wine-meta" style="margin-top:4px"><span style="color:${typeColor}">${esc(w.type||"")}</span> · ${esc(w.host)} ${esc(w.q)} ${w.year} · ${w.votes} stemmer</div>`;
+      h+=`</div><div class="wine-score"><div class="score-num" style="${isPodium?'font-size:32px':''}">${w.avg}</div><div class="score-label">/ 5</div></div></div>`;
+
+      if(isOpen){
+        h+=`<div style="background:rgba(30,14,20,0.7);border:1px solid ${borderC};border-top:none;border-radius:0 0 10px 10px;padding:16px">`;
+        h+=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px">`;
+        if(w.producer){h+=`<div><div style="font-size:11px;color:#8a7a6a;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px">Produsent</div><div style="font-size:15px;color:#f5e6d3">${esc(w.producer)}</div></div>`}
+        if(w.country){h+=`<div><div style="font-size:11px;color:#8a7a6a;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px">Land</div><div style="font-size:15px;color:#f5e6d3">${esc(w.country)}</div></div>`}
+        if(w.vintage){h+=`<div><div style="font-size:11px;color:#8a7a6a;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px">Årgang</div><div style="font-size:15px;color:#f5e6d3">${esc(w.vintage)}</div></div>`}
+        if(w.type){h+=`<div><div style="font-size:11px;color:#8a7a6a;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px">Type</div><div style="font-size:15px;color:${typeColor}">${esc(w.type)}</div></div>`}
+        if(w.price){h+=`<div><div style="font-size:11px;color:#8a7a6a;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px">Pris</div><div style="font-size:15px;color:#f5e6d3">${w.price} kr</div></div>`}
+        h+=`<div><div style="font-size:11px;color:#8a7a6a;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px">Vinkveld</div><div style="font-size:15px;color:#f5e6d3">${esc(w.host)} — ${esc(w.q)} ${w.year}</div></div>`;
+        h+=`<div><div style="font-size:11px;color:#8a7a6a;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px">Snittpoeng</div><div style="font-size:15px;color:#c9a84c;font-weight:700">${w.avg} / 5</div></div>`;
+        h+=`<div><div style="font-size:11px;color:#8a7a6a;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px">Antall stemmer</div><div style="font-size:15px;color:#f5e6d3">${w.votes} av ${MEMBERS.length}</div></div>`;
+        h+=`</div></div>`;
+      }
+      h+=`</div>`;
+    }
+
+    if(ranked.length>3){
+      h+=`<div style="text-align:center;margin-top:16px">`;
+      h+=`<button style="background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.3);color:#c9a84c;padding:10px 28px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer" onclick="window._showFullList=!window._showFullList;_dirty.viner=true;render()">`;
+      h+=window._showFullList?`Skjul listen ▲`:`Se hele listen (${ranked.length} viner) ▼`;
+      h+=`</button></div>`;
+    }
+    if(!ranked.length){
+      h+=`<p class="empty" style="padding:20px">Ingen viner funnet med dette filteret.</p>`;
+    }
+    }
   } else {
     h+=`<p class="empty" style="padding:20px">Ingen viner er rangert ennå. Legg inn viner på en vinkveld og gi poeng!</p>`;
   }
