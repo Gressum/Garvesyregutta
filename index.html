@@ -349,9 +349,9 @@ function deleteEventWine(eid,wk){db.ref("eventWines/"+eid+"/"+wk).remove();db.re
 function rateWine(eid,wk){
   const sel=document.getElementById("rater-"+eid+"-"+wk);
   const inp=document.getElementById("score-"+eid+"-"+wk);
-  const who=sel.value;const score=parseInt(inp.value);
-  if(!who||isNaN(score)||score<1||score>100)return;
-  db.ref("ratings/"+eid+"/"+wk+"/"+who).set(score);
+  const who=sel.value;const score=parseFloat(inp.value);
+  if(!who||isNaN(score)||score<0||score>5)return;
+  db.ref("ratings/"+eid+"/"+wk+"/"+who).set(Math.round(score*10)/10);
   inp.value="";
 }
 
@@ -617,7 +617,7 @@ function renderViner(){
 
             // Rating input
             h+=`<div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(114,47,55,0.15)">`;
-            h+=`<div style="font-size:11px;color:#8a7a6a;margin-bottom:6px">Gi din poengsum (1-100):</div>`;
+            h+=`<div style="font-size:11px;color:#8a7a6a;margin-bottom:6px">Gi din poengsum (0-5):</div>`;
             h+=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">`;
             h+=`<select class="detail-select" style="width:auto;min-width:120px" id="rater-${baseEv.id}-${wk}">`;
             MEMBERS.forEach(m=>{
@@ -625,7 +625,7 @@ function renderViner(){
               h+=`<option value="${m.short}"${hasRated?' disabled':''}>${m.short}${hasRated?' ✓':''}</option>`;
             });
             h+=`</select>`;
-            h+=`<input class="detail-input" style="width:80px" type="number" min="1" max="100" placeholder="1-100" id="score-${baseEv.id}-${wk}">`;
+            h+=`<input class="detail-input" style="width:80px" type="number" min="0" max="5" step="0.1" placeholder="0-5" id="score-${baseEv.id}-${wk}">`;
             h+=`<button class="submit-btn" style="padding:8px 16px" onclick="rateWine('${baseEv.id}','${wk}')">Stem</button>`;
             h+=`<button class="del-btn" style="margin-left:auto" onclick="deleteEventWine('${baseEv.id}','${wk}')" title="Slett vin">×</button>`;
             h+=`</div>`;
