@@ -404,6 +404,34 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opac
 @media(max-width:760px){.next-card{padding:44px 20px 34px}.next-q{font-size:56px}.next-host{font-size:28px}.next-rsvp{gap:18px}}
 @media(display-mode:standalone){.nav{padding-top:env(safe-area-inset-top)}body{padding-bottom:env(safe-area-inset-bottom)}}
 @media(prefers-reduced-motion:reduce){.reveal,.hero-seal,.hero-wordmark,.hero-tagline{animation:none}}
+
+/* ===== Polish 2 ===== */
+.hero-bg-image{animation:slowZoom 28s ease-in-out infinite alternate}
+@keyframes slowZoom{from{transform:scale(1.05)}to{transform:scale(1.14)}}
+.hero>*:not(.hero-bg-image){position:relative;z-index:2}
+.hero-meta{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);background:rgba(12,8,7,.4)}
+.nav-btn.active{color:var(--gold)}
+.ev-card{transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .35s}
+.ev-card:hover{transform:translateY(-4px);border-color:rgba(201,165,107,.45);box-shadow:0 18px 40px -18px rgba(201,165,107,.35)}
+.ev-card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(201,165,107,.09) 50%,transparent 60%);transform:translateX(-120%);transition:transform .9s;pointer-events:none}
+.ev-card:hover::after{transform:translateX(120%)}
+.ev-card.fest{border-color:rgba(201,165,107,.5);background:linear-gradient(180deg,rgba(74,26,32,.55),var(--surface))}
+.ev-card.fest .ev-q{color:var(--gold);letter-spacing:.14em}
+.frist-card,.kap-btn,.org-box{transition:transform .3s,border-color .3s,box-shadow .3s}
+.frist-card:hover,.kap-btn:hover{box-shadow:0 14px 36px -18px rgba(201,165,107,.35)}
+.frist-num{background:linear-gradient(180deg,var(--gold),var(--gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
+.year-title{display:flex;align-items:center;gap:18px}
+.year-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.next-card{animation:revealUp 1s cubic-bezier(.2,.8,.2,1) .2s both}
+.next-card::before{content:"";position:absolute;inset:-1px;border-radius:4px;pointer-events:none;background:linear-gradient(120deg,transparent 30%,rgba(201,165,107,.22) 50%,transparent 70%);background-size:250% 100%;animation:sheen 6s ease-in-out infinite;mix-blend-mode:screen;opacity:.6}
+@keyframes sheen{0%{background-position:150% 0}60%,100%{background-position:-50% 0}}
+.next-q{text-shadow:0 0 50px rgba(201,165,107,.25)}
+@supports(animation-timeline:view()){
+  .ev-wrap,.frist-card,.sec-title,.wine-card,.kap-btn{animation:revealUp linear both;animation-timeline:view();animation-range:entry 0% entry 35%}
+}
+.page.active{animation:pageIn .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+html{scroll-behavior:smooth}
 </style>
 </head>
 <body>
@@ -481,7 +509,7 @@ const SCHEDULE=[
     {id:"2026-Q2",q:"Q2",host:"Adrian",date:"Q2 2026"},
     {id:"2026-Q3",q:"Q3",host:"Nikolai",date:"Q3 2026"},
     {id:"2026-Q4",q:"Q4",host:"Lars",date:"Q4 2026"},
-    {id:"2026-Q4_5",q:"Q4.5",host:"Emil",date:"Q4 2026"},
+    {id:"2026-Q4_5",q:"Q4.5",title:"Julebord",host:"Emil",date:"Q4 2026"},
   ]},
   {year:2027,events:[
     {id:"2027-Q1",q:"Q1",host:"TBD",date:"Q1 2027"},
@@ -761,6 +789,7 @@ function maybeRender(){
   render();
 }
 
+function qLabel(e){return e.title||e.q}
 function getEv(eid){
   const base=ALL_EVENTS.find(e=>e.id===eid)||{};
   const det=eventDetails[eid]||{};
@@ -817,11 +846,11 @@ function nextEventHtml(){
   if(det.exactDate){const d=Math.ceil((new Date(det.exactDate+"T00:00:00")-new Date())/86400000);count=d>1?`Om ${d} dager`:d===1?"I morgen":d===0?"I dag":"";}
   const host=ev.host==="TBD"?"Vert ikke valgt":esc(ev.host);
   let h=`<section class="section next-section"><div class="next-card reveal"><div class="next-corner tl"></div><div class="next-corner br"></div>`;
-  h+=`<div class="next-eyebrow">Neste vinklubb</div>`;
-  h+=`<div class="next-q">${esc(b.q)} <span>${b.year}</span></div>`;
+  h+=`<div class="next-eyebrow">Neste vinklubb${b.title?` · ${esc(b.q)}`:""}</div>`;
+  h+=`<div class="next-q">${esc(qLabel(b))} <span>${b.year}</span></div>`;
   h+=`<div class="next-orn"><span></span><i>◆</i><span></span></div>`;
   h+=`<div class="next-host"><small>Vert</small>${host}</div>`;
-  const dt=det.date||b.date;if(dt!==`${b.q} ${b.year}`)h+=`<div class="next-date">${esc(dt)}${det.time?` · kl. ${esc(det.time)}`:""}</div>`;
+  const dt=det.date||b.date;if(dt!==`${b.q} ${b.year}`&&dt!==`Q4 ${b.year}`&&dt!==`${qLabel(b)} ${b.year}`)h+=`<div class="next-date">${esc(dt)}${det.time?` · kl. ${esc(det.time)}`:""}</div>`;
   if(det.address)h+=`<div class="next-addr">${esc(det.address)}</div>`;
   if(det.info)h+=`<div class="next-info">${esc(det.info)}</div>`;
   if(count)h+=`<div class="next-count">${count}</div>`;
@@ -874,11 +903,11 @@ function renderHjem(){
       const jaC=Object.values(evR).filter(v=>v==="ja").length;
       const neiC=Object.values(evR).filter(v=>v==="nei").length;
       const det=eventDetails[ev.id]||{};
-      let cls="ev-card";if(isDone)cls+=" done";if(isCur)cls+=" current";if(isOpen)cls+=" expanded";
+      let cls="ev-card";if(baseEv.title)cls+=" fest";if(isDone)cls+=" done";if(isCur)cls+=" current";if(isOpen)cls+=" expanded";
       h+=`<div class="ev-wrap${isOpen?' expanded':''}" id="ev-${ev.id}"><div class="${cls}" onclick="toggleExpanded('${ev.id}')">`;
       if(isCur)h+=`<div class="badge badge-next">Neste</div>`;
       if(isDone)h+=`<div class="badge badge-done">Avholdt</div>`;
-      h+=`<div class="ev-q">${baseEv.q}</div><div class="ev-host">${esc(ev.host)}</div>`;
+      h+=`<div class="ev-q">${baseEv.title?`✦ ${esc(baseEv.title)} · ${baseEv.q}`:baseEv.q}</div><div class="ev-host">${esc(ev.host)}</div>`;
       h+=`<div class="ev-date">${esc(det.date||baseEv.date)}</div>`;
       if(det.address)h+=`<div class="ev-addr">📍 ${esc(det.address)}</div>`;
       if(jaC||neiC){h+=`<div class="ev-counts">`;if(jaC)h+=`<span class="ja">✓ ${jaC}</span>`;if(neiC)h+=`<span class="nei">✗ ${neiC}</span>`;h+=`</div>`}
@@ -1015,7 +1044,7 @@ function renderViner(){
       const wr=ratings[ev.id]?ratings[ev.id][wk]||{}:{};
       const scores=Object.values(wr).filter(v=>typeof v==='number').map(v=>v<=5?v*20:v);
       const avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):0;
-      allWines.push({...w,_eid:ev.id,_wk:wk,avg,votes:scores.length,q:ev.q,year:ev.year,host:getEv(ev.id).host});
+      allWines.push({...w,_eid:ev.id,_wk:wk,avg,votes:scores.length,q:ev.title||ev.q,year:ev.year,host:getEv(ev.id).host});
     });
   });
   allWines.sort((a,b)=>b.avg-a.avg||b.votes-a.votes);
@@ -1124,7 +1153,7 @@ function renderViner(){
       const wineKeys=Object.keys(wines);
 
       h+=`<div style="margin-bottom:8px">`;
-      h+=`<button class="kap-btn" onclick="toggleWineEvent('${baseEv.id}')"><span>🍷 ${baseEv.q} — ${esc(ev.host)}</span>`;
+      h+=`<button class="kap-btn" onclick="toggleWineEvent('${baseEv.id}')"><span>🍷 ${qLabel(baseEv)} — ${esc(ev.host)}</span>`;
       h+=`<span style="display:flex;align-items:center;gap:12px"><span style="font-size:13px;color:#8a7a6a;font-family:'Source Sans 3',sans-serif;font-weight:400">${wineKeys.length} viner</span>`;
       h+=`<span style="transform:${isOpen?'rotate(180deg)':'none'};transition:0.3s;font-size:18px">▼</span></span></button>`;
 
@@ -1333,8 +1362,8 @@ async function sendInvitation(eid){
   if(!_emailjsReady){
     // Fallback: mailto with all addresses
     const allEmails=recipients.map(r=>r.email).join(",");
-    const subj=encodeURIComponent("Innkallelse: Garvesyregutta "+ev.q);
-    const bodyParts=["Hei gutta!","","Vinkveld "+ev.q+" er herved innkalt.","","Dato: "+formatDate(det.exactDate||""),det.endDate&&det.endDate!==det.exactDate?"Til: "+formatDate(det.endDate):"",det.time?"Klokkeslett: "+det.time:"",det.address?"Sted: "+det.address:"",det.info?"Info: "+det.info:"","","Svarfrist: 7 dager etter mottak.","","Gå til https://gressum.github.io/Garvesyregutta/ for å melde om deltagelse.","","Mvh, "+ev.host];
+    const subj=encodeURIComponent("Innkallelse: Garvesyregutta "+(ev.title||ev.q));
+    const bodyParts=["Hei gutta!","","Vinkveld "+(ev.title||ev.q)+" er herved innkalt.","","Dato: "+formatDate(det.exactDate||""),det.endDate&&det.endDate!==det.exactDate?"Til: "+formatDate(det.endDate):"",det.time?"Klokkeslett: "+det.time:"",det.address?"Sted: "+det.address:"",det.info?"Info: "+det.info:"","","Svarfrist: 7 dager etter mottak.","","Gå til https://gressum.github.io/Garvesyregutta/ for å melde om deltagelse.","","Mvh, "+ev.host];
     window.open("mailto:"+allEmails+"?subject="+subj+"&body="+encodeURIComponent(bodyParts.filter(Boolean).join("\n")));
     statusEl.innerHTML=`<span style="color:#c9a84c">E-postklient åpnet. For automatisk sending, sett opp EmailJS (se Medlemmer-siden).</span>`;
     return;
@@ -1348,7 +1377,7 @@ async function sendInvitation(eid){
         to_email:r.email,
         to_name:r.name,
         from_name:ev.host,
-        event_quarter:ev.q,
+        event_quarter:ev.title||ev.q,
         event_date:formatDate(det.exactDate||""),
         event_end_date:det.endDate&&det.endDate!==det.exactDate?formatDate(det.endDate):"",
         event_time:det.time||"Ikke satt",
