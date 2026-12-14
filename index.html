@@ -483,6 +483,16 @@ html{scroll-behavior:smooth}
 .pg-price{text-align:right}.pg-price b{display:block;font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:500;color:var(--gold)}.pg-price small{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mute)}
 @media(max-width:760px){.pg-img{display:none}.pg-name{font-size:18px}.pg-price b{font-size:22px}.pg-tabs a{margin-left:0}.pg-ctrl select{margin-left:0}}
 #page-viner .sec-sub{margin-bottom:22px}
+
+.ne-bar{display:flex;justify-content:flex-end;margin:18px 0 6px}
+.ne-btn{background:rgba(201,165,107,.12);border:1px solid rgba(201,165,107,.5);color:var(--gold);padding:10px 22px;border-radius:999px;font-size:13px;font-weight:600;letter-spacing:.06em;cursor:pointer;transition:all .2s}
+.ne-btn:hover{background:rgba(201,165,107,.22)}
+.ne-form{border:1px solid rgba(201,165,107,.35);border-radius:8px;padding:22px;margin:10px 0 18px;background:linear-gradient(180deg,rgba(40,26,20,.7),var(--surface))}
+.ne-title{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--ink);margin-bottom:14px}
+.ne-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.ne-grid label{display:flex;flex-direction:column;gap:6px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.ne-grid input,.ne-grid select{background:rgba(15,10,7,.6);border:1px solid var(--line);border-radius:6px;padding:10px;color:var(--ink);font-size:14px;font-family:'Inter',sans-serif;letter-spacing:0;text-transform:none;outline:none}
+.ne-actions{display:flex;align-items:center;gap:14px;margin-top:18px}#ne-status{color:var(--red);font-size:13px}
 </style>
 </head>
 <body>
@@ -548,7 +558,7 @@ const MEMBERS=[
   {name:"Lars Fredrik Finn",short:"Lars"},
 ];
 
-const SCHEDULE=[
+const SCHEDULE_BASE=[
   {year:2025,events:[
     {id:"2025-Q1",q:"Q1",host:"Adrian",date:"Mars 2025"},
     {id:"2025-Q2",q:"Q2",host:"Halvor",date:"4. juli 2025"},
@@ -570,7 +580,35 @@ const SCHEDULE=[
     {id:"2027-Q4",q:"Q4",host:"TBD",date:"Q4 2027"},
   ]},
 ];
-const ALL_EVENTS=SCHEDULE.flatMap(y=>y.events.map(e=>({...e,year:y.year})));
+let SCHEDULE=[],ALL_EVENTS=[];
+function rebuildSchedule(){
+  const custom=window._customEvents||{};
+  const years={};
+  SCHEDULE_BASE.forEach(y=>{years[y.year]=y.events.slice()});
+  Object.keys(custom).forEach(k=>{const c=custom[k];if(!c||!c.year)return;(years[c.year]=years[c.year]||[]).push({id:k,q:c.q||"Q?",title:c.title||"",host:c.host||"TBD",date:c.date||(c.q||"")+" "+c.year,custom:true})});
+  const qn=e=>parseFloat(String(e.q).replace("Q",""))||99;
+  SCHEDULE=Object.keys(years).map(Number).sort((a,b)=>a-b).map(y=>({year:y,events:years[y].sort((a,b)=>qn(a)-qn(b))}));
+  ALL_EVENTS=SCHEDULE.flatMap(y=>y.events.map(e=>({...e,year:y.year})));
+}
+rebuildSchedule();
+function addNewEvent(){
+  const g=id=>document.getElementById(id);
+  const year=parseInt(g("ne-year").value),qv=g("ne-q").value.trim(),title=g("ne-title").value.trim(),host=g("ne-host").value,from=g("ne-date").value;
+  const st=g("ne-status");
+  if(!qv){st.textContent="Velg kvartal";return}
+  const dup=ALL_EVENTS.some(e=>e.year===year&&e.q===qv);
+  if(dup){st.textContent=qv+" "+year+" finnes allerede";return}
+  const ref=db.ref("customEvents").push();
+  ref.set({year,q:qv,title,host,date:from?formatDate(from):qv+" "+year}).then(()=>{
+    if(from){db.ref("eventDetails/"+ref.key).update({exactDate:from,date:formatDate(from)})}
+    window._showNewEv=false;
+  });
+}
+function deleteCustomEvent(id){
+  if(!confirm("Slette dette arrangementet?"))return;
+  db.ref("customEvents/"+id).remove();db.ref("eventDetails/"+id).remove();db.ref("rsvps/"+id).remove();db.ref("eventWines/"+id).remove();db.ref("ratings/"+id).remove();
+  expanded=null;
+}
 
 const VEDTEKTER=[
   {title:"Kap. 0: Kvartaler",sections:[
@@ -636,6 +674,7 @@ db.ref("eventDetails").on("value",s=>{
 db.ref("eventWines").on("value",s=>{window._evWines=s.val()||{};_dirty.viner=true;maybeRender()});
 db.ref("ratings").on("value",s=>{window._ratings=s.val()||{};_dirty.viner=true;maybeRender()});
 db.ref("fines").on("value",s=>{window._fines=s.val()||{};_dirty.boter=true;maybeRender()});
+db.ref("customEvents").on("value",s=>{window._customEvents=s.val()||{};rebuildSchedule();_dirty.hjem=_dirty.viner=true;maybeRender()});
 db.ref("memberEmails").on("value",s=>{window._emails=s.val()||{};_dirty.medlemmer=true;maybeRender()});
 
 window._openWineEvent=null;
@@ -1030,6 +1069,17 @@ function renderHjem(){
   let h=`<div class="hero"><div class="hero-bg-image"></div><img class="hero-seal" src="logo-seal.png" alt=""><h1 class="hero-title hero-title-img"><img class="hero-wordmark" src="wordmark.png" alt="Garvesyregutta"></h1><p class="hero-tagline">Vedtekter, vin og venner siden 2024</p><div class="hero-meta"><span class="hero-meta-item"><strong>${MEMBERS.length}</strong> MEDLEMMER</span><span class="hero-meta-divider"></span><span class="hero-meta-item">EST. <strong>MMXXIV</strong></span></div></div>`;
   h+=nextEventHtml();
   h+=`<section class="section" style="padding-top:24px"><div class="sec-eyebrow">Kalender</div><h2 class="sec-title">Kommende vinkvelder</h2><p class="sec-sub">Trykk på en vinkveld for detaljer og oppmøte</p>`;
+  h+=`<div class="ne-bar"><button class="ne-btn" onclick="window._showNewEv=!window._showNewEv;_dirty.hjem=true;render()">${window._showNewEv?"Avbryt":"+ Nytt arrangement"}</button></div>`;
+  if(window._showNewEv){
+    const yrs=[cy,cy+1,cy+2,cy+3];
+    h+=`<div class="ne-form"><div class="ne-title">Nytt arrangement</div><div class="ne-grid">`;
+    h+=`<label>År<select id="ne-year">${yrs.map(y=>`<option value="${y}"${y===cy+1?" selected":""}>${y}</option>`).join("")}</select></label>`;
+    h+=`<label>Kvartal<select id="ne-q">${["Q1","Q2","Q3","Q4","Q1.5","Q2.5","Q3.5","Q4.5"].map(q=>`<option>${q}</option>`).join("")}</select></label>`;
+    h+=`<label>Navn (valgfritt)<input id="ne-title" type="text" placeholder="F.eks. Julebord"></label>`;
+    h+=`<label>Vert<select id="ne-host"><option value="TBD">Ikke valgt</option>${MEMBERS.map(m=>`<option value="${m.short}">${m.short}</option>`).join("")}</select></label>`;
+    h+=`<label>Dato (valgfritt)<input id="ne-date" type="date"></label></div>`;
+    h+=`<div class="ne-actions"><button class="next-btn" onclick="addNewEvent()">Legg til</button><span id="ne-status"></span></div></div>`;
+  }
   const pastYears=SCHEDULE.filter(y=>y.year<cy);
   if(pastYears.length){
     h+=`<button class="past-toggle" onclick="togglePast()"><span>${showPast?"Skjul":"Vis"} tidligere vinkvelder (${pastYears.map(y=>y.year).join(", ")})</span><span class="past-chev${showPast?' open':''}">▼</span></button>`;
@@ -1126,7 +1176,7 @@ function renderHjem(){
         h+=`</div>`;
       }
 
-      h+=`<div class="panel-footer"><p class="panel-hint">Trykk navn for å veksle status</p>`;
+      h+=`<div class="panel-footer"><p class="panel-hint">Trykk navn for å veksle status</p>${baseEv.custom?`<button class="mark-btn undo" onclick="event.stopPropagation();deleteCustomEvent('${ev.id}')">Slett arrangement</button>`:""}`;
       h+=`<button class="mark-btn ${isDone?'undo':'mark'}" onclick="event.stopPropagation();toggleCompleted('${ev.id}')">${isDone?"Angre avholdt":"Marker som avholdt"}</button></div></div></div>`;
     });
     h+=`</div></div>`;
