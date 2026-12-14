@@ -493,6 +493,17 @@ html{scroll-behavior:smooth}
 .ne-grid label{display:flex;flex-direction:column;gap:6px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
 .ne-grid input,.ne-grid select{background:rgba(15,10,7,.6);border:1px solid var(--line);border-radius:6px;padding:10px;color:var(--ink);font-size:14px;font-family:'Inter',sans-serif;letter-spacing:0;text-transform:none;outline:none}
 .ne-actions{display:flex;align-items:center;gap:14px;margin-top:18px}#ne-status{color:var(--red);font-size:13px}
+
+.cal-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 4px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.cal-row button,.next-cal button{background:rgba(201,165,107,.1);border:1px solid rgba(201,165,107,.4);color:var(--gold);padding:7px 14px;border-radius:999px;font-size:12px;cursor:pointer;letter-spacing:0;text-transform:none;font-family:'Inter',sans-serif}
+.cal-row button:hover,.next-cal button:hover{background:rgba(201,165,107,.2)}
+.next-cal{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.polet-teaser{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:26px 30px;border:1px solid var(--line);border-radius:6px;background:linear-gradient(120deg,rgba(74,26,32,.45),var(--surface))}
+.pt-title{font-family:'Cormorant Garamond',serif;font-size:30px;color:var(--ink);line-height:1.1}
+.polet-teaser p{font-size:13px;color:var(--mute);margin-top:6px}
+.pt-btns{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pt-alt{background:none;border:1px solid var(--gold-soft);color:var(--gold);padding:13px 20px;border-radius:2px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.pt-btns a{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);text-decoration:none}
 </style>
 </head>
 <body>
@@ -880,6 +891,34 @@ function maybeRender(){
   render();
 }
 
+function calParts(eid){
+  const ev=getEv(eid),det=eventDetails[eid]||{};
+  if(!det.exactDate)return null;
+  const d=det.exactDate.replace(/-/g,""),title="Garvesyregutta: "+(ev.title||ev.q);
+  const endD=det.endDate&&det.endDate>=det.exactDate?det.endDate:det.exactDate;
+  const nextDay=iso=>{const t=new Date(iso+"T12:00:00");t.setDate(t.getDate()+1);return t.toISOString().slice(0,10).replace(/-/g,"")};
+  let start,end,allDay=!det.time;
+  if(det.time){const hm=det.time.replace(":","")+"00";start=d+"T"+hm;const eh=Math.min(23,parseInt(det.time)+4);end=endD.replace(/-/g,"")+"T"+String(eh).padStart(2,"0")+det.time.slice(3,5)+"00"}
+  else{start=d;end=nextDay(endD)}
+  const desc=[det.info||"","Vert: "+(ev.host==="TBD"?"ikke valgt":ev.host),"https://gressum.github.io/Garvesyregutta/"].filter(Boolean).join("\n");
+  return{title,start,end,allDay,loc:det.address||"",desc};
+}
+function calGoogle(eid){
+  const c=calParts(eid);if(!c)return;
+  const u="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(c.title)+"&dates="+c.start+"/"+c.end+"&details="+encodeURIComponent(c.desc.replace(/\\n/g,"\n"))+"&location="+encodeURIComponent(c.loc)+"&ctz=Europe/Oslo";
+  window.open(u,"_blank","noopener");
+}
+function calIcs(eid){
+  const c=calParts(eid);if(!c)return;
+  const esc2=t=>String(t).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+  const dt=(k,v)=>c.allDay?`${k};VALUE=DATE:${v}`:`${k};TZID=Europe/Oslo:${v}`;
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Garvesyregutta//NO","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:"+eid+"@garvesyregutta",
+    "DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z",dt("DTSTART",c.start),dt("DTEND",c.end),"SUMMARY:"+esc2(c.title),
+    c.loc?"LOCATION:"+esc2(c.loc):"","DESCRIPTION:"+esc2(c.desc),"END:VEVENT","END:VCALENDAR"].filter(Boolean).join("\r\n");
+  const blob=new Blob([ics],{type:"text/calendar;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Garvesyregutta-"+eid+".ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+}
+function goPoletSlipp(){window._pg.tab="slipp";window._pg.items=null;nav("polet")}
 function qLabel(e){return e.title||e.q}
 function getEv(eid){
   const base=ALL_EVENTS.find(e=>e.id===eid)||{};
@@ -946,7 +985,9 @@ function nextEventHtml(){
   if(det.info)h+=`<div class="next-info">${esc(det.info)}</div>`;
   if(count)h+=`<div class="next-count">${count}</div>`;
   h+=`<div class="next-rsvp"><span class="ja"><b>${ja}</b> kommer</span><span class="nei"><b>${nei}</b> kan ikke</span><span class="uten"><b>${uten}</b> ikke svart</span></div>`;
-  h+=`<button class="next-btn" onclick="openNext('${b.id}')">Meld oppmøte og se detaljer</button></div></section>`;
+  h+=`<button class="next-btn" onclick="openNext('${b.id}')">Meld oppmøte og se detaljer</button>`;
+  if(det.exactDate)h+=`<div class="next-cal"><button onclick="calGoogle('${b.id}')">+ Google Kalender</button><button onclick="calIcs('${b.id}')">+ Apple Kalender</button></div>`;
+  h+=`</div></section>`;
   return h;
 }
 function toggleKap(i){openKap=openKap===i?null:i;_dirty.vedtekter=true;render()}
@@ -1068,6 +1109,7 @@ function renderHjem(){
   const cy=new Date().getFullYear(),cq=Math.ceil((new Date().getMonth()+1)/3);
   let h=`<div class="hero"><div class="hero-bg-image"></div><img class="hero-seal" src="logo-seal.png" alt=""><h1 class="hero-title hero-title-img"><img class="hero-wordmark" src="wordmark.png" alt="Garvesyregutta"></h1><p class="hero-tagline">Vedtekter, vin og venner siden 2024</p><div class="hero-meta"><span class="hero-meta-item"><strong>${MEMBERS.length}</strong> MEDLEMMER</span><span class="hero-meta-divider"></span><span class="hero-meta-item">EST. <strong>MMXXIV</strong></span></div></div>`;
   h+=nextEventHtml();
+  h+=`<section class="section" style="padding-top:28px;padding-bottom:0"><div class="polet-teaser"><div><div class="sec-eyebrow">Vinmonopolet</div><div class="pt-title">Slipp og gode kjøp</div><p>Se hva som kommer på Polet og finn beste kjøp per drue.</p></div><div class="pt-btns"><button class="next-btn" onclick="goPoletSlipp()">Nye slipp</button><button class="pt-alt" onclick="nav('polet')">Beste kjøp per drue</button><a href="https://www.vinmonopolet.no/lanseringer" target="_blank" rel="noopener">Lanseringsplan ↗</a></div></div></section>`;
   h+=`<section class="section" style="padding-top:24px"><div class="sec-eyebrow">Kalender</div><h2 class="sec-title">Kommende vinkvelder</h2><p class="sec-sub">Trykk på en vinkveld for detaljer og oppmøte</p>`;
   h+=`<div class="ne-bar"><button class="ne-btn" onclick="window._showNewEv=!window._showNewEv;_dirty.hjem=true;render()">${window._showNewEv?"Avbryt":"+ Nytt arrangement"}</button></div>`;
   if(window._showNewEv){
@@ -1168,6 +1210,7 @@ function renderHjem(){
         h+=`</div><span class="rsvp-status ${cls}">${st==="ja"?"Kommer":st==="nei"?"Kan ikke":"Ikke svart"}</span></div>`;
       });
 
+      if(det.exactDate){h+=`<div class="cal-row"><span>Legg til i kalender</span><button onclick="event.stopPropagation();calGoogle('${ev.id}')">Google</button><button onclick="event.stopPropagation();calIcs('${ev.id}')">Apple / Outlook</button></div>`}
       // Send invitation button (mailto)
       if(det.exactDate){
         h+=`<div style="margin-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">`;
