@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Garvesyregutta</title>
 <link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0c0807">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Garvesyregutta">
+<meta name="description" content="Vedtekter, vin og venner siden 2024">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -354,6 +362,48 @@ footer{text-align:center;padding:40px 24px;border-top:1px solid var(--line-soft)
 .hero-title-img{margin-bottom:20px;line-height:0}
 .hero-wordmark{width:min(640px,86vw);height:auto;filter:drop-shadow(0 4px 18px rgba(0,0,0,0.6))}
 @media(max-width:760px){.hero-seal{width:110px}.logo-seal{width:38px}}
+
+/* ===== Premium layer ===== */
+body{background-image:radial-gradient(ellipse at 50% -10%,rgba(122,46,54,0.14),transparent 55%);background-attachment:fixed}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+::selection{background:rgba(201,165,107,.3)}
+.reveal{animation:revealUp .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes revealUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero-seal,.hero-wordmark,.hero-tagline{animation:revealUp 1.2s cubic-bezier(.2,.8,.2,1) both}
+.hero-wordmark{animation-delay:.15s}.hero-tagline{animation-delay:.3s}
+.sec-title{font-weight:400}
+.sec-eyebrow{display:flex;align-items:center;gap:14px}
+.sec-eyebrow::after{content:"";height:1px;width:56px;background:linear-gradient(90deg,var(--gold-soft),transparent)}
+.next-section{padding-bottom:0!important;padding-top:56px!important}
+.next-card{position:relative;max-width:760px;margin:0 auto;text-align:center;padding:56px 36px 44px;border:1px solid rgba(201,165,107,.35);border-radius:4px;background:linear-gradient(180deg,rgba(40,26,20,.85),rgba(18,12,10,.95));box-shadow:0 30px 80px -30px rgba(0,0,0,.8),inset 0 0 0 6px rgba(12,8,7,.9),inset 0 0 0 7px rgba(201,165,107,.14)}
+.next-corner{position:absolute;width:26px;height:26px;border:1px solid var(--gold)}
+.next-corner.tl{top:16px;left:16px;border-right:0;border-bottom:0}
+.next-corner.br{bottom:16px;right:16px;border-left:0;border-top:0}
+.next-eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.38em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+.next-q{font-family:'Cormorant Garamond',serif;font-size:76px;line-height:1;font-weight:500;color:var(--ink);letter-spacing:-.02em}
+.next-q span{color:var(--gold);font-style:italic;font-weight:400}
+.next-orn{display:flex;align-items:center;justify-content:center;gap:14px;margin:22px auto;max-width:260px;color:var(--gold-soft);font-size:9px}
+.next-orn span{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold-soft))}
+.next-orn span:last-child{background:linear-gradient(90deg,var(--gold-soft),transparent)}
+.next-host{font-family:'Cormorant Garamond',serif;font-size:34px;color:var(--ink);font-style:italic}
+.next-host small{display:block;font-family:'JetBrains Mono',monospace;font-style:normal;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.next-date{margin-top:18px;font-size:17px;color:var(--ink-2,#d8c8b2);letter-spacing:.02em}
+.next-addr,.next-info{margin-top:8px;font-size:14px;color:var(--mute)}
+.next-info{font-style:italic}
+.next-count{display:inline-block;margin-top:20px;padding:6px 16px;border:1px solid rgba(201,165,107,.4);border-radius:999px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.next-rsvp{display:flex;justify-content:center;gap:28px;margin:28px 0 30px;font-size:12px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.next-rsvp b{display:block;font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:500;letter-spacing:0;color:var(--ink);line-height:1.1}
+.next-rsvp .ja b{color:var(--green)}.next-rsvp .nei b{color:var(--red)}
+.next-btn{background:linear-gradient(180deg,var(--gold),var(--gold-soft));color:#1a0f0a;border:0;padding:14px 32px;border-radius:2px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:transform .25s,box-shadow .25s}
+.next-btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px -10px rgba(201,165,107,.6)}
+.past-toggle{display:flex;align-items:center;gap:12px;margin:26px 0 4px;padding:10px 0;background:none;border:0;border-bottom:1px solid var(--line-soft);width:100%;justify-content:space-between;color:var(--mute);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:color .2s}
+.past-toggle:hover{color:var(--gold)}
+.past-chev{font-size:10px;transition:transform .3s}.past-chev.open{transform:rotate(180deg)}
+.ev-card{border-radius:4px}
+.ev-card.current{box-shadow:0 0 0 1px rgba(201,165,107,.2),0 20px 50px -20px rgba(201,165,107,.25)}
+@media(max-width:760px){.next-card{padding:44px 20px 34px}.next-q{font-size:56px}.next-host{font-size:28px}.next-rsvp{gap:18px}}
+@media(display-mode:standalone){.nav{padding-top:env(safe-area-inset-top)}body{padding-bottom:env(safe-area-inset-bottom)}}
+@media(prefers-reduced-motion:reduce){.reveal,.hero-seal,.hero-wordmark,.hero-tagline{animation:none}}
 </style>
 </head>
 <body>
@@ -472,6 +522,7 @@ const VEDTEKTER=[
 ];
 
 let wines=[],rsvps={},completed={},eventDetails={};
+let showPast=false;
 let currentPage="hjem",menuOpen=false,expanded=null,showAddWine=false,openKap=null,dataLoaded=false;
 let _dirty={}; // track which pages need re-render
 let _inputFocused=false;
@@ -751,6 +802,33 @@ function buildNav(){
 function nav(p){currentPage=p;expanded=null;showAddWine=false;openKap=null;menuOpen=false;document.getElementById("mobMenu").classList.remove("open");_dirty={hjem:true,vedtekter:true,viner:true,medlemmer:true};render()}
 function toggleMenu(){menuOpen=!menuOpen;document.getElementById("mobMenu").classList.toggle("open",menuOpen)}
 function toggleExpanded(eid){expanded=expanded===eid?null:eid;_dirty.hjem=true;render()}
+function togglePast(){showPast=!showPast;_dirty.hjem=true;render()}
+function openNext(eid){expanded=eid;_dirty.hjem=true;render();setTimeout(()=>{const el=document.getElementById("ev-"+eid);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})},60)}
+function findNextEvent(){
+  const now=new Date(),cy=now.getFullYear(),cq=Math.ceil((now.getMonth()+1)/3);
+  const up=ALL_EVENTS.filter(e=>!completed[e.id]&&(e.year>cy||(e.year===cy&&parseQ(e.q)>=cq)));
+  return up[0]||ALL_EVENTS.find(e=>!completed[e.id])||null;
+}
+function nextEventHtml(){
+  const b=findNextEvent();if(!b)return"";
+  const ev=getEv(b.id),det=eventDetails[b.id]||{},evR=rsvps[b.id]||{};
+  const ja=Object.values(evR).filter(v=>v==="ja").length,nei=Object.values(evR).filter(v=>v==="nei").length,uten=MEMBERS.length-ja-nei;
+  let count="";
+  if(det.exactDate){const d=Math.ceil((new Date(det.exactDate+"T00:00:00")-new Date())/86400000);count=d>1?`Om ${d} dager`:d===1?"I morgen":d===0?"I dag":"";}
+  const host=ev.host==="TBD"?"Vert ikke valgt":esc(ev.host);
+  let h=`<section class="section next-section"><div class="next-card reveal"><div class="next-corner tl"></div><div class="next-corner br"></div>`;
+  h+=`<div class="next-eyebrow">Neste vinklubb</div>`;
+  h+=`<div class="next-q">${esc(b.q)} <span>${b.year}</span></div>`;
+  h+=`<div class="next-orn"><span></span><i>◆</i><span></span></div>`;
+  h+=`<div class="next-host"><small>Vert</small>${host}</div>`;
+  const dt=det.date||b.date;if(dt!==`${b.q} ${b.year}`)h+=`<div class="next-date">${esc(dt)}${det.time?` · kl. ${esc(det.time)}`:""}</div>`;
+  if(det.address)h+=`<div class="next-addr">${esc(det.address)}</div>`;
+  if(det.info)h+=`<div class="next-info">${esc(det.info)}</div>`;
+  if(count)h+=`<div class="next-count">${count}</div>`;
+  h+=`<div class="next-rsvp"><span class="ja"><b>${ja}</b> kommer</span><span class="nei"><b>${nei}</b> kan ikke</span><span class="uten"><b>${uten}</b> ikke svart</span></div>`;
+  h+=`<button class="next-btn" onclick="openNext('${b.id}')">Meld oppmøte og se detaljer</button></div></section>`;
+  return h;
+}
 function toggleKap(i){openKap=openKap===i?null:i;_dirty.vedtekter=true;render()}
 
 function esc(s){if(!s)return"";const d=document.createElement("div");d.textContent=s;return d.innerHTML}
@@ -780,8 +858,14 @@ function render(){
 function renderHjem(){
   const cy=new Date().getFullYear(),cq=Math.ceil((new Date().getMonth()+1)/3);
   let h=`<div class="hero"><div class="hero-bg-image"></div><img class="hero-seal" src="logo-seal.png" alt=""><h1 class="hero-title hero-title-img"><img class="hero-wordmark" src="wordmark.png" alt="Garvesyregutta"></h1><p class="hero-tagline">Vedtekter, vin og venner siden 2024</p><div class="hero-meta"><span class="hero-meta-item"><strong>${MEMBERS.length}</strong> MEDLEMMER</span><span class="hero-meta-divider"></span><span class="hero-meta-item">EST. <strong>MMXXIV</strong></span></div></div>`;
-  h+=`<section class="section"><h2 class="sec-title">Kommende vinkvelder</h2><p class="sec-sub">Trykk på en vinkveld for detaljer og oppmøte</p>`;
+  h+=nextEventHtml();
+  h+=`<section class="section" style="padding-top:24px"><div class="sec-eyebrow">Kalender</div><h2 class="sec-title">Kommende vinkvelder</h2><p class="sec-sub">Trykk på en vinkveld for detaljer og oppmøte</p>`;
+  const pastYears=SCHEDULE.filter(y=>y.year<cy);
+  if(pastYears.length){
+    h+=`<button class="past-toggle" onclick="togglePast()"><span>${showPast?"Skjul":"Vis"} tidligere vinkvelder (${pastYears.map(y=>y.year).join(", ")})</span><span class="past-chev${showPast?' open':''}">▼</span></button>`;
+  }
   SCHEDULE.forEach(yg=>{
+    if(yg.year<cy&&!showPast)return;
     h+=`<div style="margin-bottom:40px"><h3 class="year-title">${yg.year}</h3><div class="ev-grid">`;
     yg.events.forEach(baseEv=>{
       const ev=getEv(baseEv.id);const isDone=completed[ev.id];
@@ -791,7 +875,7 @@ function renderHjem(){
       const neiC=Object.values(evR).filter(v=>v==="nei").length;
       const det=eventDetails[ev.id]||{};
       let cls="ev-card";if(isDone)cls+=" done";if(isCur)cls+=" current";if(isOpen)cls+=" expanded";
-      h+=`<div class="ev-wrap${isOpen?' expanded':''}"><div class="${cls}" onclick="toggleExpanded('${ev.id}')">`;
+      h+=`<div class="ev-wrap${isOpen?' expanded':''}" id="ev-${ev.id}"><div class="${cls}" onclick="toggleExpanded('${ev.id}')">`;
       if(isCur)h+=`<div class="badge badge-next">Neste</div>`;
       if(isDone)h+=`<div class="badge badge-done">Avholdt</div>`;
       h+=`<div class="ev-q">${baseEv.q}</div><div class="ev-host">${esc(ev.host)}</div>`;
@@ -1466,6 +1550,7 @@ function renderMedlemmer(){
 }
 
 render();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){window.addEventListener("load",()=>{try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}})}
 </script>
 </body>
 </html>
