@@ -432,6 +432,57 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opac
 .page.active{animation:pageIn .5s cubic-bezier(.2,.8,.2,1)}
 @keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 html{scroll-behavior:smooth}
+
+/* ===== Topplisten podium ===== */
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:14px;align-items:end;margin:8px 0 22px}
+.pod{position:relative;text-align:center;padding:26px 16px 22px;border:1px solid var(--line-soft);border-radius:6px;background:linear-gradient(180deg,var(--surface-2),var(--surface));overflow:hidden}
+.pod::before{content:"";position:absolute;top:0;left:15%;right:15%;height:2px;background:linear-gradient(90deg,transparent,var(--c),transparent)}
+.pod-1{--c:#d9b46a;padding-top:36px;padding-bottom:30px;border-color:rgba(217,180,106,.5);background:radial-gradient(ellipse at 50% 0%,rgba(217,180,106,.16),transparent 65%),linear-gradient(180deg,#2a1b14,var(--surface));box-shadow:0 24px 60px -24px rgba(217,180,106,.35)}
+.pod-2{--c:#b8bcc4}.pod-3{--c:#b87333}
+.pod-medal{font-size:30px;margin-bottom:10px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}.pod-1 .pod-medal{font-size:38px}
+.pod-ring{--p:0deg;width:96px;height:96px;border-radius:50%;margin:0 auto 16px;padding:5px;background:conic-gradient(var(--c) var(--p),rgba(255,255,255,.07) 0)}
+.pod-1 .pod-ring{width:116px;height:116px}
+.pod-ring-in{width:100%;height:100%;border-radius:50%;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pod-ring-in b{font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:500;color:var(--ink);line-height:1}.pod-1 .pod-ring-in b{font-size:48px;color:var(--c)}
+.pod-ring-in small{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.15em;color:var(--mute);margin-top:3px}
+.pod-name{font-family:'Cormorant Garamond',serif;font-size:21px;line-height:1.15;color:var(--ink);font-weight:600}.pod-1 .pod-name{font-size:25px}
+.pod-sub{font-size:12px;color:var(--mute);margin-top:5px}
+.pod-tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0}
+.pod-tags span{font-size:11px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink-2,#d8c8b2)}
+.pod-ev{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;color:var(--mute);text-transform:uppercase;line-height:1.7}
+@media(max-width:760px){.podium{grid-template-columns:1fr}.pod-1{order:-1}.pod-2{order:0}.pod-3{order:1}}
+/* ===== Polet ===== */
+.pg-tabs{display:flex;gap:8px;align-items:center;margin:26px 0 14px;flex-wrap:wrap}
+.pg-tabs button,.pg-types button,.pg-grapes button{background:rgba(255,255,255,.03);border:1px solid var(--line-soft);color:var(--mute);padding:8px 18px;border-radius:999px;font-size:13px;cursor:pointer;transition:all .2s}
+.pg-tabs button{font-family:'Cormorant Garamond',serif;font-size:19px;padding:8px 24px}
+.pg-tabs button.on,.pg-types button.on,.pg-grapes button.on{background:rgba(201,165,107,.14);border-color:rgba(201,165,107,.55);color:var(--gold)}
+.pg-tabs button:hover,.pg-types button:hover,.pg-grapes button:hover{border-color:var(--gold-soft);color:var(--ink)}
+.pg-tabs a{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);text-decoration:none}
+.pg-types,.pg-grapes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.pg-types button{padding:6px 14px;font-size:12px}
+.pg-ctrl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:6px 0 20px;font-size:12px;color:var(--mute)}
+.pg-ctrl input,.pg-ctrl select{background:rgba(15,10,7,.6);border:1px solid var(--line);border-radius:6px;padding:7px 10px;color:var(--ink);font-size:13px;outline:none}
+.pg-ctrl input{width:90px;margin-left:6px}.pg-ctrl select{margin-left:auto}
+.pg-empty{padding:44px 20px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:8px}
+.pg-err{color:var(--red)}.pg-note,.pg-foot{font-size:12px;color:var(--mute);margin:10px 0}
+.pg-retry{margin-left:10px;background:none;border:1px solid var(--gold-soft);color:var(--gold);padding:5px 14px;border-radius:999px;cursor:pointer;font-size:12px}
+.pg-spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--gold);border-radius:50%;margin-right:10px;vertical-align:-2px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pg-title{display:flex;justify-content:space-between;align-items:baseline;font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--ink);margin:10px 0 14px;border-bottom:1px solid var(--line-soft);padding-bottom:8px}
+.pg-title span{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.15em;color:var(--mute);text-transform:uppercase}
+.pg-list{display:flex;flex-direction:column;gap:10px}
+.pg-card{display:flex;align-items:center;gap:16px;padding:12px 18px 12px 14px;border:1px solid var(--line-soft);border-radius:8px;background:linear-gradient(180deg,var(--surface-2),var(--surface));text-decoration:none;color:inherit;transition:transform .25s,border-color .25s,box-shadow .25s}
+.pg-card:hover{transform:translateY(-2px);border-color:rgba(201,165,107,.45);box-shadow:0 14px 34px -18px rgba(201,165,107,.4)}
+.pg-card.top{border-color:rgba(201,165,107,.35)}
+.pg-rank{width:34px;text-align:center;font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--gold)}
+.pg-img{width:54px;height:72px;flex-shrink:0;display:flex;align-items:center;justify-content:center}.pg-img img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.pg-info{flex:1;min-width:0}
+.pg-name{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:600;color:var(--ink);line-height:1.15}.pg-name em{font-style:normal;color:var(--mute);font-size:15px;font-weight:400}
+.pg-meta{font-size:12px;color:var(--mute);margin-top:3px}
+.pg-grape{font-size:11px;color:var(--gold-soft);margin-top:4px;font-family:'JetBrains Mono',monospace}
+.pg-price{text-align:right}.pg-price b{display:block;font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:500;color:var(--gold)}.pg-price small{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mute)}
+@media(max-width:760px){.pg-img{display:none}.pg-name{font-size:18px}.pg-price b{font-size:22px}.pg-tabs a{margin-left:0}.pg-ctrl select{margin-left:0}}
+#page-viner .sec-sub{margin-bottom:22px}
 </style>
 </head>
 <body>
@@ -454,6 +505,7 @@ html{scroll-behavior:smooth}
   <div class="page active" id="page-hjem"></div>
   <div class="page" id="page-vedtekter"></div>
   <div class="page" id="page-viner"></div>
+  <div class="page" id="page-polet"></div>
   <div class="page" id="page-vinguide"></div>
   <div class="page" id="page-boter"></div>
   <div class="page" id="page-medlemmer"></div>
@@ -823,7 +875,7 @@ function getRole(s,r){if(s===r.styreleder)return"Styreleder";if(r.styremedlemmer
 function roleColor(r){return r==="Styreleder"?"#c9a84c":r==="Styremedlem"?"#b8956a":r==="Bot-sjef"?"#a85454":"#8a7a6a"}
 function roleBg(r){return r==="Styreleder"?"rgba(201,168,76,0.12)":r==="Styremedlem"?"rgba(184,149,106,0.1)":r==="Bot-sjef"?"rgba(168,84,84,0.1)":"transparent"}
 
-const PAGES=[["hjem","Hjem"],["vedtekter","Vedtekter"],["viner","Topplisten"],["vinguide","Vinguide"],["boter","Bøter"],["medlemmer","Medlemmer"]];
+const PAGES=[["hjem","Hjem"],["vedtekter","Vedtekter"],["viner","Topplisten"],["polet","Polet"],["vinguide","Vinguide"],["boter","Bøter"],["medlemmer","Medlemmer"]];
 function buildNav(){
   const h=PAGES.map(([k,v])=>`<button class="nav-btn${currentPage===k?' active':''}" onclick="nav('${k}')">${v}</button>`).join("");
   document.getElementById("deskNav").innerHTML=h;document.getElementById("mobMenu").innerHTML=h;
@@ -870,6 +922,94 @@ function formatDate(iso){
 }
 function parseQ(q){return Math.ceil(parseFloat(q.replace("Q","")))}
 
+
+// ===== Polet: slipp og gode kjøp =====
+const PG_GRAPES=["Pinot Noir","Syrah","Cabernet Sauvignon","Merlot","Nebbiolo","Sangiovese","Tempranillo","Grenache","Malbec","Zinfandel","Chardonnay","Riesling","Sauvignon Blanc","Chenin Blanc","Pinot Gris","Gewürztraminer"];
+window._pg=window._pg||{tab:"gode",grape:null,sort:"relevance",maxPrice:"",type:"",items:null,loading:false,err:"",note:"",cache:{}};
+const VMP_API="https://www.vinmonopolet.no/vmpws/v2/vmp/search?searchType=product&fields=FULL&pageSize=60&currentPage=0&q=";
+function pgSetTab(t){const g=window._pg;g.tab=t;g.items=null;g.err="";if(t==="slipp")pgLoad();_dirty.polet=true;render()}
+function pgGrape(gr){const g=window._pg;g.grape=g.grape===gr?null:gr;g.items=null;g.err="";if(g.grape)pgLoad();_dirty.polet=true;render()}
+function pgType(t){const g=window._pg;g.type=g.type===t?"":t;g.items=null;g.err="";pgLoad();_dirty.polet=true;render()}
+function pgMapProduct(p){
+  const code=p.code||"";
+  const cat=((p.main_category&&p.main_category.name)||"");
+  const price=Math.round((p.price&&p.price.value)||0);
+  const vol=(p.volume&&p.volume.value)||75;
+  const ing=((p.content&&p.content.ingredients)||[]).map(x=>x.formattedValue||x.name||"").filter(Boolean).join(", ");
+  return{code,name:(p.name||"").replace(/\s*\d{4}\s*$/,""),year:p.year||((p.name||"").match(/(\d{4})\s*$/)||[])[1]||"",producer:(p.main_producer&&p.main_producer.name)||"",country:(p.main_country&&p.main_country.name)||"",region:(p.district&&p.district.name)||"",cat,price,vol,ppl:price&&vol?Math.round(price/vol*100):0,grapes:ing,url:"https://www.vinmonopolet.no"+(p.url||("/p/"+code)),img:code?`https://bilder.vinmonopolet.no/cache/300x300-0/${code}-1.jpg`:"",sel:p.product_selection||"",launch:p.litrePrice?"":""}
+}
+async function pgQuery(q){
+  const key=q;const g=window._pg;
+  if(g.cache[key])return g.cache[key];
+  const raw=await fetchViaCors(VMP_API+encodeURIComponent(q));
+  if(!raw)throw new Error("Ingen kontakt med Polet");
+  let d;try{d=JSON.parse(raw)}catch(e){throw new Error("Uventet svar fra Polet")}
+  const list=((d.productSearchResult&&d.productSearchResult.products)||d.products||[]).map(pgMapProduct);
+  g.cache[key]=list;return list;
+}
+async function pgLoad(){
+  const g=window._pg;g.loading=true;g.err="";g.note="";_dirty.polet=true;render();
+  const cats={"Rødvin":"rødvin","Hvitvin":"hvitvin","Rosé":"rosévin","Musserende":"musserende vin"};
+  const catF=g.type?`:mainCategory:${cats[g.type]}`:"";
+  try{
+    let items=[];
+    if(g.tab==="slipp"){
+      items=await pgQuery(`:relevance${catF}:newProducts:true`);
+      if(!items.length){items=await pgQuery(`:relevance:newProducts:true`);g.note="Kunne ikke filtrere på type for slipp."}
+    }else if(g.grape){
+      items=await pgQuery(`:relevance${catF}:raastoff:${g.grape}`);
+      if(!items.length){
+        const t=await pgQuery(g.grape);
+        items=t.filter(x=>x.cat&&/vin/i.test(x.cat)&&(x.grapes.toLowerCase().includes(g.grape.toLowerCase())||x.name.toLowerCase().includes(g.grape.toLowerCase())));
+        if(g.type)items=items.filter(x=>x.cat.toLowerCase().includes(cats[g.type].split(" ")[0]));
+        g.note="Brukte tekstsøk fordi druefilteret ikke ga treff.";
+      }
+    }
+    g.items=items;
+  }catch(e){g.items=[];g.err=e.message||"Feil"}
+  g.loading=false;_dirty.polet=true;render();
+}
+function renderPolet(){
+  const g=window._pg;
+  let h=`<section class="section"><div class="sec-eyebrow">Vinmonopolet</div><h2 class="sec-title">Polet</h2><p class="sec-sub">Nye slipp og gode kjøp. Velg drue og få en toppliste direkte fra Polet.</p>`;
+  h+=`<div class="pg-tabs"><button class="${g.tab==='gode'?'on':''}" onclick="pgSetTab('gode')">Gode kjøp</button><button class="${g.tab==='slipp'?'on':''}" onclick="pgSetTab('slipp')">Nye slipp</button><a href="https://www.vinmonopolet.no/lanseringer" target="_blank" rel="noopener">Lanseringsplan ↗</a></div>`;
+  h+=`<div class="pg-types">`;
+  ["Rødvin","Hvitvin","Rosé","Musserende"].forEach(t=>{h+=`<button class="${g.type===t?'on':''}" onclick="pgType('${t}')">${t}</button>`});
+  h+=`</div>`;
+  if(g.tab==="gode"){
+    h+=`<div class="pg-grapes">`;
+    PG_GRAPES.forEach(gr=>{h+=`<button class="${g.grape===gr?'on':''}" onclick="pgGrape('${gr}')">${gr}</button>`});
+    h+=`</div>`;
+  }
+  h+=`<div class="pg-ctrl"><label>Maks pris <input type="number" min="0" step="50" placeholder="Alle" value="${esc(g.maxPrice)}" oninput="window._pg.maxPrice=this.value;_dirty.polet=true;render()"></label>`;
+  h+=`<select onchange="window._pg.sort=this.value;_dirty.polet=true;render()"><option value="relevance"${g.sort==='relevance'?' selected':''}>Sorter: Anbefalt</option><option value="verdi"${g.sort==='verdi'?' selected':''}>Sorter: Pris per liter</option><option value="low"${g.sort==='low'?' selected':''}>Sorter: Pris lav-høy</option><option value="high"${g.sort==='high'?' selected':''}>Sorter: Pris høy-lav</option><option value="year"${g.sort==='year'?' selected':''}>Sorter: Nyeste årgang</option></select></div>`;
+  if(g.tab==="gode"&&!g.grape){h+=`<div class="pg-empty">Velg en drue for å se toppliste fra Polet.</div></section>`;document.getElementById("page-polet").innerHTML=h;return}
+  if(g.loading){h+=`<div class="pg-empty"><span class="pg-spin"></span>Henter fra Polet...</div></section>`;document.getElementById("page-polet").innerHTML=h;return}
+  if(g.items===null&&g.tab==="slipp"){pgLoad();h+=`<div class="pg-empty">Henter...</div></section>`;document.getElementById("page-polet").innerHTML=h;return}
+  let items=(g.items||[]).slice();
+  if(g.maxPrice)items=items.filter(x=>x.price&&x.price<=parseInt(g.maxPrice));
+  if(g.sort==="low")items.sort((a,b)=>(a.price||9e5)-(b.price||9e5));
+  else if(g.sort==="high")items.sort((a,b)=>b.price-a.price);
+  else if(g.sort==="verdi")items.sort((a,b)=>(a.ppl||9e5)-(b.ppl||9e5));
+  else if(g.sort==="year")items.sort((a,b)=>(parseInt(b.year)||0)-(parseInt(a.year)||0));
+  if(g.err){h+=`<div class="pg-empty pg-err">${esc(g.err)}. Proxyene mot Polet er av og til ustabile. <button class="pg-retry" onclick="window._pg.cache={};pgLoad()">Prøv igjen</button></div>`}
+  else if(!items.length){h+=`<div class="pg-empty">Ingen treff${g.maxPrice?" under "+esc(g.maxPrice)+" kr":""}. <button class="pg-retry" onclick="window._pg.cache={};pgLoad()">Hent på nytt</button></div>`}
+  if(g.note)h+=`<p class="pg-note">${esc(g.note)}</p>`;
+  if(items.length){
+    h+=`<div class="pg-title">${g.tab==="slipp"?"Nye slipp":esc(g.grape)+(g.type?" · "+g.type:"")}<span>${items.length} viner</span></div><div class="pg-list">`;
+    items.forEach((x,i)=>{
+      const rk=i+1;
+      h+=`<a class="pg-card${rk<=3?' top':''}" href="${esc(x.url)}" target="_blank" rel="noopener"><div class="pg-rank">${rk<=3?["🥇","🥈","🥉"][i]:rk}</div>`;
+      h+=`<div class="pg-img">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy" onerror="this.style.display='none'">`:""}</div>`;
+      h+=`<div class="pg-info"><div class="pg-name">${esc(x.name)}${x.year?` <em>${esc(x.year)}</em>`:""}</div><div class="pg-meta">${esc(x.producer)}${x.producer&&x.country?" · ":""}${esc(x.country)}${x.region?", "+esc(x.region):""}</div>${x.grapes?`<div class="pg-grape">${esc(x.grapes)}</div>`:""}</div>`;
+      h+=`<div class="pg-price"><b>${x.price?x.price+" kr":"–"}</b>${x.ppl?`<small>${x.ppl} kr/l</small>`:""}</div></a>`;
+    });
+    h+=`</div>`;
+  }
+  h+=`<p class="pg-foot">Data hentes live fra vinmonopolet.no. Rekkefølgen under «Anbefalt» er Polets egen rangering.</p></section>`;
+  document.getElementById("page-polet").innerHTML=h;
+}
+
 function render(){
   buildNav();
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
@@ -878,6 +1018,7 @@ function render(){
   if(currentPage==="hjem")renderHjem();
   else if(currentPage==="vedtekter")renderVedtekter();
   else if(currentPage==="viner")renderViner();
+  else if(currentPage==="polet")renderPolet();
   else if(currentPage==="vinguide")renderVinguide();
   else if(currentPage==="boter")renderBoter();
   else if(currentPage==="medlemmer")renderMedlemmer();
@@ -1090,7 +1231,23 @@ function renderViner(){
     const podiumColors=["#c9a84c","#a8a8a8","#b87333"];
     const podiumBg=["rgba(201,168,76,0.08)","rgba(168,168,168,0.06)","rgba(184,115,51,0.06)"];
 
-    for(let i=0;i<showCount;i++){
+    const podN=Math.min(3,ranked.length);
+    if(podN){
+      const tcol=t=>t==="Rødvin"?"#c0605f":t==="Hvitvin"?"#d9bd7c":t==="Rosé"?"#d68a9a":t==="Musserende"?"#9aae7a":t==="Dessertvin"?"#c4a57a":"#9a8773";
+      const order=podN>=3?[1,0,2]:podN===2?[1,0]:[0];
+      h+=`<div class="podium">`;
+      order.forEach(i=>{
+        const w=ranked[i];const rk=i+1;const tc=tcol(w.type);
+        h+=`<div class="pod pod-${rk}"><div class="pod-medal">${rk===1?"🥇":rk===2?"🥈":"🥉"}</div>`;
+        h+=`<div class="pod-ring" style="--p:${Math.min(100,w.avg)*3.6}deg"><div class="pod-ring-in"><b>${w.avg}</b><small>/ 100</small></div></div>`;
+        h+=`<div class="pod-name">${esc(w.name)}</div>`;
+        h+=`<div class="pod-sub">${w.vintage?esc(w.vintage)+" · ":""}${esc(w.producer||"")}</div>`;
+        h+=`<div class="pod-tags">${w.type?`<span style="color:${tc};border-color:${tc}55">${esc(w.type)}</span>`:""}${w.country?`<span>${esc(w.country)}</span>`:""}${w.price?`<span>${w.price} kr</span>`:""}</div>`;
+        h+=`<div class="pod-ev">${esc(w.host)} · ${esc(w.q)} ${w.year}<br>${w.votes} stemmer</div></div>`;
+      });
+      h+=`</div>`;
+    }
+    for(let i=3;i<showCount;i++){
       const w=ranked[i];
       const medal=i===0?"🥇":i===1?"🥈":i===2?"🥉":`#${i+1}`;
       const typeColor=w.type==="Rødvin"?"#a85454":w.type==="Hvitvin"?"#c9a84c":w.type==="Rosé"?"#c97a8a":w.type==="Musserende"?"#8a9a6a":w.type==="Dessertvin"?"#b8956a":"#8a7a6a";
