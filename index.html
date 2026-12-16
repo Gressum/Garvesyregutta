@@ -408,7 +408,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opac
 /* ===== Polish 2 ===== */
 .hero-bg-image{animation:slowZoom 28s ease-in-out infinite alternate}
 @keyframes slowZoom{from{transform:scale(1.05)}to{transform:scale(1.14)}}
-.hero>*:not(.hero-bg-image){position:relative;z-index:2}
+.hero>*:not(.hero-bg-image):not(.hero-cue){position:relative;z-index:2}
 .hero-meta{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);background:rgba(12,8,7,.4)}
 .nav-btn.active{color:var(--gold)}
 .ev-card{transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .35s}
@@ -576,6 +576,34 @@ html{scroll-behavior:smooth}
 .alb-modal-box select{background:rgba(15,10,7,.7);border:1px solid var(--line);border-radius:6px;padding:12px;color:var(--ink);font-size:15px;outline:none;font-family:'Inter',sans-serif;letter-spacing:0;text-transform:none}
 .alb-modal-box .alb-pick{margin-top:6px;align-items:center;background:linear-gradient(180deg,var(--gold),var(--gold-soft));color:#1a0f0a;padding:15px;border-radius:4px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;letter-spacing:.12em;cursor:pointer}
 @media(max-width:760px){.alb-addbtn{padding:9px 11px;font-size:11px}.alb-years button{font-size:22px;padding:6px 8px 8px}.alb-years{gap:2px}.alb-yrow{gap:6px}}
+
+/* ===== Polish 3 ===== */
+.section>.sec-title:first-child::before{display:flex;align-items:center;gap:14px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:400;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;line-height:1}
+.section>.sec-title:first-child::after{content:none}
+#page-vedtekter .sec-title:first-child::before{content:"Reglement"}
+#page-viner .sec-title:first-child::before{content:"Klubbens favoritter"}
+#page-boter .sec-title:first-child::before{content:"Kassa"}
+#page-vinguide .sec-title:first-child::before{content:"Kunnskap"}
+#page-medlemmer .sec-title:first-child::before{content:"Klubben"}
+.sec-sub{margin-bottom:6px}
+.sec-sub::after{content:"";display:block;width:56px;height:1px;margin-top:20px;background:linear-gradient(90deg,var(--gold),transparent)}
+.page.active>.section{padding-top:56px}
+.kap-btn{position:relative;overflow:hidden}
+.kap-btn::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--gold);transform:scaleY(0);transition:transform .3s}
+.kap-btn:hover::before{transform:scaleY(1)}
+.kap-btn:hover{border-color:rgba(201,165,107,.4)}
+.chev{display:inline-block;width:14px;height:14px;position:relative;flex-shrink:0}
+.chev::before{content:"";position:absolute;left:2px;top:1px;width:8px;height:8px;border-right:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);transform:rotate(45deg)}
+.footer-mark{gap:12px}
+.footer-seal{width:64px;height:auto;opacity:.9;filter:drop-shadow(0 4px 14px rgba(0,0,0,.6))}
+footer{padding:56px 24px 48px;background:linear-gradient(180deg,transparent,rgba(122,46,54,.08))}
+.hero-cue{position:absolute;left:50%;bottom:26px;width:1px;height:46px;background:linear-gradient(180deg,var(--gold),transparent);transform-origin:top;animation:cue 2.4s ease-in-out infinite;z-index:3}
+@keyframes cue{0%{transform:scaleY(0);opacity:0}40%{opacity:1}100%{transform:scaleY(1);opacity:0}}
+.fine-card,.member-card,.ev-card,.pg-card,.pod{transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
+nav,.nav{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+button{-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled){transform:scale(.97)}
+:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
 </style>
 </head>
 <body>
@@ -605,7 +633,7 @@ html{scroll-behavior:smooth}
   <div class="page" id="page-medlemmer"></div>
 </main>
 
-<footer><span>Garvesyregutta — Est. MMXXIV</span></footer>
+<footer><div class="footer-mark"><img class="footer-seal" src="logo-seal.png" alt=""><div class="line"></div><div class="text">Venner, vin og vedtekter</div><div class="est">Est. MMXXIV</div></div></footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
@@ -1384,7 +1412,7 @@ function render(){
 
 function renderHjem(){
   const cy=new Date().getFullYear(),cq=Math.ceil((new Date().getMonth()+1)/3);
-  let h=`<div class="hero"><div class="hero-bg-image"></div><img class="hero-seal" src="logo-seal.png" alt=""><h1 class="hero-title hero-title-img"><img class="hero-wordmark" src="wordmark.png" alt="Garvesyregutta"></h1><p class="hero-tagline">Venner, vin og vedtekter siden 2024</p><div class="hero-meta"><span class="hero-meta-item"><strong>${MEMBERS.length}</strong> MEDLEMMER</span><span class="hero-meta-divider"></span><span class="hero-meta-item">EST. <strong>MMXXIV</strong></span></div></div>`;
+  let h=`<div class="hero"><div class="hero-bg-image"></div><div class="hero-cue"></div><img class="hero-seal" src="logo-seal.png" alt=""><h1 class="hero-title hero-title-img"><img class="hero-wordmark" src="wordmark.png" alt="Garvesyregutta"></h1><p class="hero-tagline">Venner, vin og vedtekter siden 2024</p><div class="hero-meta"><span class="hero-meta-item"><strong>${MEMBERS.length}</strong> MEDLEMMER</span><span class="hero-meta-divider"></span><span class="hero-meta-item">EST. <strong>MMXXIV</strong></span></div></div>`;
   h+=nextEventHtml();
   h+=`<section class="section" style="padding-top:28px;padding-bottom:0"><div class="polet-teaser"><div><div class="sec-eyebrow">Vinmonopolet</div><div class="pt-title">Slipp og gode kjøp</div><p>Se hva som kommer på Polet og finn beste kjøp per drue.</p></div><div class="pt-btns"><button class="next-btn" onclick="goPoletSlipp()">Nye slipp</button><button class="pt-alt" onclick="nav('polet')">Beste kjøp per drue</button><a href="https://www.vinmonopolet.no/lanseringer" target="_blank" rel="noopener">Lanseringsplan ↗</a><a href="https://spritjakt.no/" target="_blank" rel="noopener">Spritjakt: pris i sanntid ↗</a></div></div></section>`;
   h+=`<section class="section" style="padding-top:24px"><div class="sec-eyebrow">Kalender</div><h2 class="sec-title">Kommende vinkvelder</h2><p class="sec-sub">Trykk på en vinkveld for detaljer og oppmøte</p>`;
@@ -1519,7 +1547,7 @@ function renderVedtekter(){
   h+=`<table class="q-table"><tr><th>Kvartal</th><th>Periode</th></tr>`;
   h+=`<tr><td>Q1</td><td>Januar - Mars</td></tr><tr><td>Q2</td><td>April - Juni</td></tr><tr><td>Q3</td><td>Juli - September</td></tr><tr><td>Q4</td><td>Oktober - Desember</td></tr></table></div>`;
   VEDTEKTER.forEach((kap,ki)=>{
-    h+=`<button class="kap-btn" onclick="toggleKap(${ki})"><span>${esc(kap.title)}</span><span style="transform:${openKap===ki?'rotate(180deg)':'none'};transition:0.3s;font-size:18px">▼</span></button>`;
+    h+=`<button class="kap-btn" onclick="toggleKap(${ki})"><span>${esc(kap.title)}</span><span style="transform:${openKap===ki?'rotate(180deg)':'none'};transition:0.3s" class="chev"></span></button>`;
     h+=`<div class="kap-body${openKap===ki?' open':''}">`;
     kap.sections.forEach(s=>{
       h+=`<div class="par-block">`;
@@ -1683,7 +1711,7 @@ function renderViner(){
       h+=`<div style="margin-bottom:8px">`;
       h+=`<button class="kap-btn" onclick="toggleWineEvent('${baseEv.id}')"><span>🍷 ${qLabel(baseEv)} — ${esc(ev.host)}</span>`;
       h+=`<span style="display:flex;align-items:center;gap:12px"><span style="font-size:13px;color:#8a7a6a;font-family:'Source Sans 3',sans-serif;font-weight:400">${wineKeys.length} viner</span>`;
-      h+=`<span style="transform:${isOpen?'rotate(180deg)':'none'};transition:0.3s;font-size:18px">▼</span></span></button>`;
+      h+=`<span style="transform:${isOpen?'rotate(180deg)':'none'};transition:0.3s" class="chev"></span></span></button>`;
 
       if(isOpen){
         h+=`<div style="background:rgba(30,14,20,0.7);border:1px solid rgba(114,47,55,0.2);border-top:none;border-radius:0 0 10px 10px;padding:16px">`;
@@ -1815,7 +1843,7 @@ function renderVinguide(){
   h+=`<h2 class="sec-title">Vinguide</h2><p class="sec-sub">Alt som er verdt å vite om vin — trykk for å utvide</p>`;
 
   sections.forEach((s,i)=>{
-    h+=`<button class="kap-btn" onclick="toggleGuide(${i})"><span>${s.title}</span><span style="transform:${openGuide===i?'rotate(180deg)':'none'};transition:0.3s;font-size:18px">▼</span></button>`;
+    h+=`<button class="kap-btn" onclick="toggleGuide(${i})"><span>${s.title}</span><span style="transform:${openGuide===i?'rotate(180deg)':'none'};transition:0.3s" class="chev"></span></button>`;
     h+=`<div class="kap-body${openGuide===i?' open':''}" style="border-left-color:rgba(114,47,55,0.3)">${typeof s.content==='function'?s.content():s.content}</div>`;
   });
 
@@ -2001,7 +2029,7 @@ function renderBoter(){
     if(pPending)h+=`<span style="color:#c9a84c">${pPending} kr pending</span>`;
     if(pAppealed)h+=`<span style="color:#b8956a">${pAppealed} kr anke</span>`;
     if(pPaid)h+=`<span style="color:#6a8a5a">${pPaid} kr betalt</span>`;
-    h+=`<span style="transform:${isOpen?'rotate(180deg)':'none'};transition:0.3s;font-size:18px">▼</span></span>`;
+    h+=`<span style="transform:${isOpen?'rotate(180deg)':'none'};transition:0.3s" class="chev"></span></span>`;
     h+=`</button>`;
 
     if(isOpen){
