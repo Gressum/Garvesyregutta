@@ -556,6 +556,12 @@ html{scroll-behavior:smooth}
 .alb-add-t{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
 .alb-add-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .alb-add-row select{background:rgba(15,10,7,.6);border:1px solid var(--line);border-radius:6px;padding:9px 10px;color:var(--ink);font-size:13px;outline:none;font-family:'Inter',sans-serif}
+
+.alb-addev{margin-top:14px;background:none;border:0;color:var(--mute);font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.alb-addev:hover{color:var(--gold)}
+.alb-newform{margin-top:12px;padding:14px;border:1px dashed var(--line);border-radius:6px}
+.alb-newform input{background:rgba(15,10,7,.6);border:1px solid var(--line);border-radius:6px;padding:9px 10px;color:var(--ink);font-size:13px;outline:none;font-family:'Inter',sans-serif;min-width:140px}
+.alb-newform select{background:rgba(15,10,7,.6);border:1px solid var(--line);border-radius:6px;padding:9px 10px;color:var(--ink);font-size:13px;outline:none}
 </style>
 </head>
 <body>
@@ -1103,13 +1109,21 @@ async function albumLoad(){
 }
 function albumInit(){
   const a=window._alb;
+  if(a.year&&!ALL_EVENTS.some(e=>e.year===a.year))return;
   if(a.eid&&ALL_EVENTS.some(e=>e.id===a.eid))return;
   const withPh=ALL_EVENTS.filter(e=>(a.all[e.id]||[]).length);
   const pick=withPh.length?withPh[withPh.length-1]:(findNextEvent()||ALL_EVENTS[0]);
   a.eid=pick.id;a.year=pick.year;
 }
-function albumYear(y){const a=window._alb;a.year=y;const evs=ALL_EVENTS.filter(e=>e.year===y);const withPh=evs.filter(e=>(a.all[e.id]||[]).length);a.eid=(withPh[withPh.length-1]||evs[0]).id;_dirty.album=true;render()}
+function albumYear(y){const a=window._alb;a.year=y;a.showNew=false;const evs=ALL_EVENTS.filter(e=>e.year===y);const withPh=evs.filter(e=>(a.all[e.id]||[]).length);const pick=withPh[withPh.length-1]||evs[0];a.eid=pick?pick.id:null;_dirty.album=true;render()}
 function albumEv(eid){const a=window._alb;a.eid=eid;_dirty.album=true;render()}
+function albumNewToggle(){window._alb.showNew=!window._alb.showNew;_dirty.album=true;render()}
+function albumNewEvent(){
+  const a=window._alb,g=id=>document.getElementById(id),q=g("an-q").value,host=g("an-host").value,title=g("an-title").value.trim(),st=g("an-status");
+  if(ALL_EVENTS.some(e=>e.year===a.year&&e.q===q)){st.textContent=q+" "+a.year+" finnes allerede";return}
+  const ref=db.ref("customEvents").push();
+  ref.set({year:a.year,q,title,host,date:q+" "+a.year}).then(()=>{a.eid=ref.key;a.showNew=false;_dirty.album=true;render()});
+}
 function albumStep(d){const a=window._alb,evs=ALL_EVENTS.filter(e=>e.year===a.year);const i=evs.findIndex(e=>e.id===a.eid);const n=evs.length;if(!n)return;a.eid=evs[(i+d+n)%n].id;_dirty.album=true;render()}
 function albumLabel(e){return e.host&&e.host!=="TBD"?e.host:"Vert ikke valgt"}
 function renderAlbum(){
@@ -1119,7 +1133,7 @@ function renderAlbum(){
   if(a.err){el.innerHTML=h+`<div class="pg-empty pg-err">${esc(a.err)}. <button class="pg-retry" onclick="window._alb.all=null;window._alb.err='';albumLoad();_dirty.album=true;render()">Prøv igjen</button></div></section>`;return}
   albumInit();
   const cnt=id=>(a.all[id]||[]).length;
-  const years=[...new Set(ALL_EVENTS.map(e=>e.year))].sort((x,y)=>x-y);
+  const years=[...new Set([2024,2025,2026,2027,...ALL_EVENTS.map(e=>e.year)])].sort((x,y)=>x-y);
   h+=`<div class="alb-years">`;
   years.forEach(y=>{const n=ALL_EVENTS.filter(e=>e.year===y).reduce((s,e)=>s+cnt(e.id),0);h+=`<button class="${y===a.year?'on':''}" onclick="albumYear(${y})">${y}${n?`<small>${n} bilder</small>`:`<small>&nbsp;</small>`}</button>`});
   h+=`</div>`;
@@ -1127,7 +1141,12 @@ function renderAlbum(){
   h+=`<div class="alb-strip">`;
   evs.forEach(e=>{const n=cnt(e.id);h+=`<button class="${e.id===a.eid?'on':''}${n?'':' empty'}" onclick="albumEv('${e.id}')">${esc(albumLabel(e))}<small>${esc(e.title||e.q)}${n?" · "+n:""}</small></button>`});
   h+=`</div>`;
-  const cur=ALL_EVENTS.find(e=>e.id===a.eid),items=a.all[cur.id]||[],ev=getEv(cur.id),det=eventDetails[cur.id]||{};
+  const newForm=`<div class="alb-newform"><div class="alb-add-t">Ny vinkveld i ${a.year}</div><div class="alb-add-row"><select id="an-q">${["Q1","Q2","Q3","Q4","Q1.5","Q2.5","Q3.5","Q4.5"].map(q=>`<option>${q}</option>`).join("")}</select><select id="an-host"><option value="TBD">Vert ikke valgt</option>${MEMBERS.map(m=>`<option value="${m.short}">${m.short}</option>`).join("")}</select><input id="an-title" type="text" placeholder="Navn (valgfritt)"><button class="ph-add" onclick="albumNewEvent()">Opprett</button></div><span id="an-status" class="ph-err"></span></div>`;
+  if(!evs.length){
+    h+=`<div class="alb-spread"><div class="alb-none">Ingen vinkvelder er lagt inn for ${a.year} ennå. Opprett en for å legge til bilder.</div>${newForm}</div></section>`;
+    el.innerHTML=h;return;
+  }
+  const cur=ALL_EVENTS.find(e=>e.id===a.eid)||evs[0],items=a.all[cur.id]||[],ev=getEv(cur.id),det=eventDetails[cur.id]||{};
   const title=ev.title||ev.q,date=det.date||ev.date||"";
   h+=`<div class="alb-spread" id="alb-spread"><div class="alb-head"><button class="alb-arr" onclick="albumStep(-1)" aria-label="Forrige">‹</button><div class="alb-title"><div class="alb-q">${esc(title)} <span>${cur.year}</span></div><div class="alb-sub">${ev.host&&ev.host!=="TBD"?"Vert "+esc(ev.host)+" · ":""}${esc(date)} · ${items.length} bilder</div></div><button class="alb-arr" onclick="albumStep(1)" aria-label="Neste">›</button></div>`;
   if(items.length){
@@ -1137,6 +1156,7 @@ function renderAlbum(){
   }else h+=`<div class="alb-none">Ingen bilder fra denne kvelden ennå.</div>`;
   const busy=window._photoBusy[cur.id];
   h+=`<div class="alb-add"><div class="alb-add-t">Legg til bilder på</div><div class="alb-add-row"><select onchange="albumYear(parseInt(this.value))">${years.map(y=>`<option value="${y}"${y===a.year?" selected":""}>${y}</option>`).join("")}</select><select onchange="albumEv(this.value)">${evs.map(e=>`<option value="${e.id}"${e.id===a.eid?" selected":""}>${esc(albumLabel(e))} · ${esc(e.title||e.q)}</option>`).join("")}</select><label class="ph-add">+ Velg bilder<input type="file" accept="image/*" multiple onchange="albumUpload('${cur.id}',this)" hidden></label></div>${busy?`<div class="ph-status">${busy.done<busy.total?`Laster opp ${busy.done+1} av ${busy.total}...`:busy.err?`<span class="ph-err">${esc(busy.err)}</span>`:"Ferdig"}</div>`:""}</div>`;
+  h+=`<button class="alb-addev" onclick="albumNewToggle()">${a.showNew?"Avbryt":"+ Mangler en vinkveld? Opprett i "+a.year}</button>${a.showNew?newForm:""}`;
   h+=`</div></section>`;
   el.innerHTML=h;
   const sp=document.getElementById("alb-spread");let x0=null;
@@ -1302,7 +1322,7 @@ function renderHjem(){
   h+=`<section class="section" style="padding-top:24px"><div class="sec-eyebrow">Kalender</div><h2 class="sec-title">Kommende vinkvelder</h2><p class="sec-sub">Trykk på en vinkveld for detaljer og oppmøte</p>`;
   h+=`<div class="ne-bar"><button class="ne-btn" onclick="window._showNewEv=!window._showNewEv;_dirty.hjem=true;render()">${window._showNewEv?"Avbryt":"+ Nytt arrangement"}</button></div>`;
   if(window._showNewEv){
-    const yrs=[cy,cy+1,cy+2,cy+3];
+    const yrs=[2024,2025,cy,cy+1,cy+2,cy+3].filter((v,i,arr)=>arr.indexOf(v)===i).sort();
     h+=`<div class="ne-form"><div class="ne-title">Nytt arrangement</div><div class="ne-grid">`;
     h+=`<label>År<select id="ne-year">${yrs.map(y=>`<option value="${y}"${y===cy+1?" selected":""}>${y}</option>`).join("")}</select></label>`;
     h+=`<label>Kvartal<select id="ne-q">${["Q1","Q2","Q3","Q4","Q1.5","Q2.5","Q3.5","Q4.5"].map(q=>`<option>${q}</option>`).join("")}</select></label>`;
