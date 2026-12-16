@@ -544,6 +544,18 @@ html{scroll-behavior:smooth}
 .alb-foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.15em;color:var(--mute)}
 @media(max-width:760px){.alb-mosaic{grid-template-columns:repeat(2,1fr);grid-auto-rows:130px}.alb-q{font-size:32px}.alb-arr{width:38px;height:48px;font-size:26px}}
 @media(min-width:1000px){.alb-mosaic{grid-template-columns:repeat(4,1fr);grid-auto-rows:190px}}
+
+.alb-years{display:flex;gap:10px;overflow-x:auto;margin:20px 0 6px;scrollbar-width:none;border-bottom:1px solid var(--line-soft)}
+.alb-years::-webkit-scrollbar{display:none}
+.alb-years button{flex:0 0 auto;background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);font-family:'Cormorant Garamond',serif;font-size:30px;padding:6px 16px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;transition:color .2s}
+.alb-years button small{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
+.alb-years button.on{color:var(--gold);border-bottom-color:var(--gold)}
+.alb-strip button.empty{opacity:.55}
+.alb-none{padding:46px 10px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:6px}
+.alb-add{margin-top:20px;padding-top:16px;border-top:1px solid var(--line-soft)}
+.alb-add-t{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
+.alb-add-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.alb-add-row select{background:rgba(15,10,7,.6);border:1px solid var(--line);border-radius:6px;padding:9px 10px;color:var(--ink);font-size:13px;outline:none;font-family:'Inter',sans-serif}
 </style>
 </head>
 <body>
@@ -1079,7 +1091,7 @@ function lbRender(){
 document.addEventListener("keydown",e=>{if(!window._lb)return;if(e.key==="Escape")lbClose();else if(e.key==="ArrowRight")lbStep(1);else if(e.key==="ArrowLeft")lbStep(-1)});
 
 // ===== Album-side: bla mellom vinkvelder =====
-window._alb=window._alb||{all:null,idx:null,err:"",loading:false};
+window._alb=window._alb||{all:null,year:null,eid:null,err:"",loading:false};
 async function albumLoad(){
   const a=window._alb;if(a.loading)return;a.loading=true;a.err="";
   try{
@@ -1089,40 +1101,53 @@ async function albumLoad(){
   }catch(e){a.err="Fikk ikke kontakt med bildeserveren"}
   a.loading=false;_dirty.album=true;render();
 }
-function albumEvents(){
-  const a=window._alb;if(!a.all)return[];
-  return ALL_EVENTS.filter(e=>(a.all[e.id]||[]).length).concat(
-    Object.keys(a.all).filter(id=>!ALL_EVENTS.some(e=>e.id===id)&&a.all[id].length).map(id=>({id,q:id,year:""}))
-  );
+function albumInit(){
+  const a=window._alb;
+  if(a.eid&&ALL_EVENTS.some(e=>e.id===a.eid))return;
+  const withPh=ALL_EVENTS.filter(e=>(a.all[e.id]||[]).length);
+  const pick=withPh.length?withPh[withPh.length-1]:(findNextEvent()||ALL_EVENTS[0]);
+  a.eid=pick.id;a.year=pick.year;
 }
-function albumGo(i){const a=window._alb,n=albumEvents().length;if(!n)return;a.idx=(i+n)%n;_dirty.album=true;render();window.scrollTo({top:0,behavior:"smooth"})}
+function albumYear(y){const a=window._alb;a.year=y;const evs=ALL_EVENTS.filter(e=>e.year===y);const withPh=evs.filter(e=>(a.all[e.id]||[]).length);a.eid=(withPh[withPh.length-1]||evs[0]).id;_dirty.album=true;render()}
+function albumEv(eid){const a=window._alb;a.eid=eid;_dirty.album=true;render()}
+function albumStep(d){const a=window._alb,evs=ALL_EVENTS.filter(e=>e.year===a.year);const i=evs.findIndex(e=>e.id===a.eid);const n=evs.length;if(!n)return;a.eid=evs[(i+d+n)%n].id;_dirty.album=true;render()}
+function albumLabel(e){return e.host&&e.host!=="TBD"?e.host:"Vert ikke valgt"}
 function renderAlbum(){
   const a=window._alb,el=document.getElementById("page-album");
-  let h=`<section class="section"><div class="sec-eyebrow">Minner</div><h2 class="sec-title">Album</h2><p class="sec-sub">Bla fra vinkveld til vinkveld</p>`;
+  let h=`<section class="section"><div class="sec-eyebrow">Minner</div><h2 class="sec-title">Album</h2><p class="sec-sub">Velg år og vinkveld, eller legg til bilder</p>`;
   if(!a.all&&!a.err){albumLoad();el.innerHTML=h+`<div class="pg-empty"><span class="pg-spin"></span>Henter bilder...</div></section>`;return}
   if(a.err){el.innerHTML=h+`<div class="pg-empty pg-err">${esc(a.err)}. <button class="pg-retry" onclick="window._alb.all=null;window._alb.err='';albumLoad();_dirty.album=true;render()">Prøv igjen</button></div></section>`;return}
-  const evs=albumEvents();
-  if(!evs.length){el.innerHTML=h+`<div class="pg-empty">Ingen bilder ennå. Åpne en vinkveld på Hjem og trykk «Legg til bilder».</div></section>`;return}
-  if(a.idx==null||a.idx>=evs.length)a.idx=evs.length-1;
-  const cur=evs[a.idx],items=(a.all[cur.id]||[]),ev=getEv(cur.id),det=eventDetails[cur.id]||{};
-  const title=(ev.title||ev.q||cur.id),date=det.date||ev.date||"";
-  h+=`<div class="alb-strip">`;
-  evs.forEach((e,i)=>{h+=`<button class="${i===a.idx?'on':''}" onclick="albumGo(${i})">${esc(e.title||e.q)}<small>${e.year||""}</small></button>`});
+  albumInit();
+  const cnt=id=>(a.all[id]||[]).length;
+  const years=[...new Set(ALL_EVENTS.map(e=>e.year))].sort((x,y)=>x-y);
+  h+=`<div class="alb-years">`;
+  years.forEach(y=>{const n=ALL_EVENTS.filter(e=>e.year===y).reduce((s,e)=>s+cnt(e.id),0);h+=`<button class="${y===a.year?'on':''}" onclick="albumYear(${y})">${y}${n?`<small>${n} bilder</small>`:`<small>&nbsp;</small>`}</button>`});
   h+=`</div>`;
-  h+=`<div class="alb-spread" id="alb-spread"><div class="alb-head"><button class="alb-arr" onclick="albumGo(${a.idx-1})" aria-label="Forrige">‹</button><div class="alb-title"><div class="alb-q">${esc(title)} <span>${cur.year||""}</span></div><div class="alb-sub">${ev.host&&ev.host!=="TBD"?"Vert "+esc(ev.host)+" · ":""}${esc(date)} · ${items.length} bilder</div></div><button class="alb-arr" onclick="albumGo(${a.idx+1})" aria-label="Neste">›</button></div>`;
-  h+=`<div class="alb-mosaic">`;
-  items.forEach((it,i)=>{h+=`<button class="alb-ph${i===0?' big':''}" onclick="lbOpen('${cur.id}',${i})"><img loading="${i<6?'eager':'lazy'}" src="${PHOTO_API}/img/${encodeURIComponent(it.key)}" alt=""></button>`});
-  h+=`</div><div class="alb-foot"><label class="ph-add">+ Legg til bilder<input type="file" accept="image/*" multiple onchange="albumUpload('${cur.id}',this)" hidden></label><span>${a.idx+1} / ${evs.length}</span></div></div></section>`;
+  const evs=ALL_EVENTS.filter(e=>e.year===a.year);
+  h+=`<div class="alb-strip">`;
+  evs.forEach(e=>{const n=cnt(e.id);h+=`<button class="${e.id===a.eid?'on':''}${n?'':' empty'}" onclick="albumEv('${e.id}')">${esc(albumLabel(e))}<small>${esc(e.title||e.q)}${n?" · "+n:""}</small></button>`});
+  h+=`</div>`;
+  const cur=ALL_EVENTS.find(e=>e.id===a.eid),items=a.all[cur.id]||[],ev=getEv(cur.id),det=eventDetails[cur.id]||{};
+  const title=ev.title||ev.q,date=det.date||ev.date||"";
+  h+=`<div class="alb-spread" id="alb-spread"><div class="alb-head"><button class="alb-arr" onclick="albumStep(-1)" aria-label="Forrige">‹</button><div class="alb-title"><div class="alb-q">${esc(title)} <span>${cur.year}</span></div><div class="alb-sub">${ev.host&&ev.host!=="TBD"?"Vert "+esc(ev.host)+" · ":""}${esc(date)} · ${items.length} bilder</div></div><button class="alb-arr" onclick="albumStep(1)" aria-label="Neste">›</button></div>`;
+  if(items.length){
+    h+=`<div class="alb-mosaic">`;
+    items.forEach((it,i)=>{h+=`<button class="alb-ph${i===0?' big':''}" onclick="lbOpen('${cur.id}',${i})"><img loading="${i<6?'eager':'lazy'}" src="${PHOTO_API}/img/${encodeURIComponent(it.key)}" alt=""></button>`});
+    h+=`</div>`;
+  }else h+=`<div class="alb-none">Ingen bilder fra denne kvelden ennå.</div>`;
+  const busy=window._photoBusy[cur.id];
+  h+=`<div class="alb-add"><div class="alb-add-t">Legg til bilder på</div><div class="alb-add-row"><select onchange="albumYear(parseInt(this.value))">${years.map(y=>`<option value="${y}"${y===a.year?" selected":""}>${y}</option>`).join("")}</select><select onchange="albumEv(this.value)">${evs.map(e=>`<option value="${e.id}"${e.id===a.eid?" selected":""}>${esc(albumLabel(e))} · ${esc(e.title||e.q)}</option>`).join("")}</select><label class="ph-add">+ Velg bilder<input type="file" accept="image/*" multiple onchange="albumUpload('${cur.id}',this)" hidden></label></div>${busy?`<div class="ph-status">${busy.done<busy.total?`Laster opp ${busy.done+1} av ${busy.total}...`:busy.err?`<span class="ph-err">${esc(busy.err)}</span>`:"Ferdig"}</div>`:""}</div>`;
+  h+=`</div></section>`;
   el.innerHTML=h;
   const sp=document.getElementById("alb-spread");let x0=null;
   sp.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
-  sp.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>70)albumGo(a.idx+(dx<0?1:-1))});
+  sp.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>70)albumStep(dx<0?1:-1)});
 }
 async function albumUpload(eid,input){
   await photosUpload(eid,input);
   window._alb.all=null;window._alb.loading=false;_dirty.album=true;render();
 }
-document.addEventListener("keydown",e=>{if(window._lb||currentPage!=="album")return;if(e.target.matches("input,select,textarea"))return;if(e.key==="ArrowRight")albumGo(window._alb.idx+1);else if(e.key==="ArrowLeft")albumGo(window._alb.idx-1)});
+document.addEventListener("keydown",e=>{if(window._lb||currentPage!=="album")return;if(e.target.matches("input,select,textarea"))return;if(e.key==="ArrowRight")albumStep(1);else if(e.key==="ArrowLeft")albumStep(-1)});
 function toggleExpanded(eid){expanded=expanded===eid?null:eid;if(expanded)photosLoad(expanded);_dirty.hjem=true;render()}
 function togglePast(){showPast=!showPast;_dirty.hjem=true;render()}
 function openNext(eid){expanded=eid;photosLoad(eid);_dirty.hjem=true;render();setTimeout(()=>{const el=document.getElementById("ev-"+eid);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})},60)}
