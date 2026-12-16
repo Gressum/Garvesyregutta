@@ -1143,7 +1143,8 @@ function renderAlbum(){
   h+=`</div>`;
   const newForm=`<div class="alb-newform"><div class="alb-add-t">Ny vinkveld i ${a.year}</div><div class="alb-add-row"><select id="an-q">${["Q1","Q2","Q3","Q4","Q1.5","Q2.5","Q3.5","Q4.5"].map(q=>`<option>${q}</option>`).join("")}</select><select id="an-host"><option value="TBD">Vert ikke valgt</option>${MEMBERS.map(m=>`<option value="${m.short}">${m.short}</option>`).join("")}</select><input id="an-title" type="text" placeholder="Navn (valgfritt)"><button class="ph-add" onclick="albumNewEvent()">Opprett</button></div><span id="an-status" class="ph-err"></span></div>`;
   if(!evs.length){
-    h+=`<div class="alb-spread"><div class="alb-none">Ingen vinkvelder er lagt inn for ${a.year} ennå. Opprett en for å legge til bilder.</div>${newForm}</div></section>`;
+    const qs=["Q1","Q2","Q3","Q4","Q1.5","Q2.5","Q3.5","Q4.5"];
+    h+=`<div class="alb-spread"><div class="alb-none">Ingen bilder fra ${a.year} ennå.</div><div class="alb-add"><div class="alb-add-t">Legg til bilder på</div><div class="alb-add-row"><select disabled><option>${a.year}</option></select><select id="an-q">${qs.map(q=>`<option>${q}</option>`).join("")}</select><select id="an-host"><option value="TBD">Vert ikke valgt</option>${MEMBERS.map(m=>`<option value="${m.short}">Vert: ${m.short}</option>`).join("")}</select><label class="ph-add">+ Velg bilder<input type="file" accept="image/*" multiple onchange="albumUploadNew(this)" hidden></label></div><div class="ph-status">Velg kvartal og vert, så opprettes vinkvelden når du legger til bilder.</div></div></div></section>`;
     el.innerHTML=h;return;
   }
   const cur=ALL_EVENTS.find(e=>e.id===a.eid)||evs[0],items=a.all[cur.id]||[],ev=getEv(cur.id),det=eventDetails[cur.id]||{};
@@ -1162,6 +1163,18 @@ function renderAlbum(){
   const sp=document.getElementById("alb-spread");let x0=null;
   sp.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
   sp.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>70)albumStep(dx<0?1:-1)});
+}
+async function albumUploadNew(input){
+  const a=window._alb,q=document.getElementById("an-q").value,host=document.getElementById("an-host").value;
+  if(!input.files||!input.files.length)return;
+  let ev=ALL_EVENTS.find(e=>e.year===a.year&&e.q===q),eid;
+  try{
+    if(ev)eid=ev.id;
+    else{const ref=db.ref("customEvents").push();await ref.set({year:a.year,q,title:"",host,date:q+" "+a.year});eid=ref.key;
+      window._customEvents=window._customEvents||{};window._customEvents[eid]={year:a.year,q,title:"",host,date:q+" "+a.year};rebuildSchedule()}
+  }catch(e){alert("Kunne ikke opprette vinkvelden");return}
+  a.eid=eid;
+  await albumUpload(eid,input);
 }
 async function albumUpload(eid,input){
   await photosUpload(eid,input);
