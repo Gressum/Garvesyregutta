@@ -562,6 +562,20 @@ html{scroll-behavior:smooth}
 .alb-newform{margin-top:12px;padding:14px;border:1px dashed var(--line);border-radius:6px}
 .alb-newform input{background:rgba(15,10,7,.6);border:1px solid var(--line);border-radius:6px;padding:9px 10px;color:var(--ink);font-size:13px;outline:none;font-family:'Inter',sans-serif;min-width:140px}
 .alb-newform select{background:rgba(15,10,7,.6);border:1px solid var(--line);border-radius:6px;padding:9px 10px;color:var(--ink);font-size:13px;outline:none}
+
+.alb-yrow{display:flex;align-items:flex-end;gap:12px;margin:20px 0 6px;border-bottom:1px solid var(--line-soft)}
+.alb-yrow .alb-years{flex:1;min-width:0;margin:0;border-bottom:0}
+.alb-addbtn{flex:0 0 auto;margin-bottom:10px;background:linear-gradient(180deg,var(--gold),var(--gold-soft));color:#1a0f0a;border:0;padding:10px 16px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.06em;cursor:pointer;white-space:nowrap;transition:transform .2s,box-shadow .2s}
+.alb-addbtn:hover{transform:translateY(-1px);box-shadow:0 10px 24px -10px rgba(201,165,107,.6)}
+.alb-modal{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:18px}
+.alb-modal-bg{position:absolute;inset:0;background:rgba(6,4,3,.82);backdrop-filter:blur(4px)}
+.alb-modal-box{position:relative;width:min(420px,100%);padding:26px 22px 22px;border:1px solid rgba(201,165,107,.4);border-radius:8px;background:linear-gradient(180deg,#2a1b14,var(--surface));box-shadow:0 30px 80px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:14px;animation:revealUp .35s both}
+.alb-modal-t{font-family:'Cormorant Garamond',serif;font-size:30px;color:var(--ink)}
+.alb-modal-x{position:absolute;top:10px;right:12px;background:none;border:0;color:var(--mute);font-size:20px;cursor:pointer;padding:6px}
+.alb-modal-box label{display:flex;flex-direction:column;gap:6px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.alb-modal-box select{background:rgba(15,10,7,.7);border:1px solid var(--line);border-radius:6px;padding:12px;color:var(--ink);font-size:15px;outline:none;font-family:'Inter',sans-serif;letter-spacing:0;text-transform:none}
+.alb-modal-box .alb-pick{margin-top:6px;align-items:center;background:linear-gradient(180deg,var(--gold),var(--gold-soft));color:#1a0f0a;padding:15px;border-radius:4px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;letter-spacing:.12em;cursor:pointer}
+@media(max-width:760px){.alb-addbtn{padding:9px 11px;font-size:11px}.alb-years button{font-size:22px;padding:6px 8px 8px}.alb-years{gap:2px}.alb-yrow{gap:6px}}
 </style>
 </head>
 <body>
@@ -1126,6 +1140,36 @@ function albumNewEvent(){
 }
 function albumStep(d){const a=window._alb,evs=ALL_EVENTS.filter(e=>e.year===a.year);const i=evs.findIndex(e=>e.id===a.eid);const n=evs.length;if(!n)return;a.eid=evs[(i+d+n)%n].id;_dirty.album=true;render()}
 function albumLabel(e){return e.host&&e.host!=="TBD"?e.host:"Vert ikke valgt"}
+const ALB_QS=["Q1","Q2","Q3","Q4","Q1.5","Q2.5","Q3.5","Q4.5"];
+function albumModal(open){
+  const a=window._alb;
+  if(open){const evs=ALL_EVENTS.filter(e=>e.year===a.year);a.modal={year:a.year||new Date().getFullYear(),eid:evs.some(e=>e.id===a.eid)?a.eid:(evs[0]?evs[0].id:"new"),q:"Q1",host:"TBD"}}
+  else a.modal=null;
+  _dirty.album=true;render();
+}
+function albumModalSet(k,v){
+  const m=window._alb.modal;if(!m)return;
+  if(k==="year"){m.year=parseInt(v);const evs=ALL_EVENTS.filter(e=>e.year===m.year);m.eid=evs[0]?evs[0].id:"new"}
+  else m[k]=v;
+  _dirty.album=true;render();
+}
+async function albumModalUpload(input){
+  const a=window._alb,m=a.modal;if(!m||!input.files||!input.files.length)return;
+  let eid=m.eid;
+  try{
+    if(eid==="new"){
+      const ex=ALL_EVENTS.find(e=>e.year===m.year&&e.q===m.q);
+      if(ex)eid=ex.id;
+      else{
+        const ref=db.ref("customEvents").push(),rec={year:m.year,q:m.q,title:"",host:m.host,date:m.q+" "+m.year};
+        await ref.set(rec);eid=ref.key;
+        window._customEvents=window._customEvents||{};window._customEvents[eid]=rec;rebuildSchedule();
+      }
+    }
+  }catch(e){alert("Kunne ikke opprette vinkvelden");return}
+  a.year=m.year;a.eid=eid;a.modal=null;_dirty.album=true;render();window.scrollTo({top:0,behavior:"smooth"});
+  await albumUpload(eid,input);
+}
 function renderAlbum(){
   const a=window._alb,el=document.getElementById("page-album");
   let h=`<section class="section"><div class="sec-eyebrow">Minner</div><h2 class="sec-title">Album</h2><p class="sec-sub">Velg år og vinkveld, eller legg til bilder</p>`;
@@ -1134,35 +1178,46 @@ function renderAlbum(){
   albumInit();
   const cnt=id=>(a.all[id]||[]).length;
   const years=[...new Set([2024,2025,2026,2027,...ALL_EVENTS.map(e=>e.year)])].sort((x,y)=>x-y);
-  h+=`<div class="alb-years">`;
+  h+=`<div class="alb-yrow"><div class="alb-years">`;
   years.forEach(y=>{const n=ALL_EVENTS.filter(e=>e.year===y).reduce((s,e)=>s+cnt(e.id),0);h+=`<button class="${y===a.year?'on':''}" onclick="albumYear(${y})">${y}${n?`<small>${n} bilder</small>`:`<small>&nbsp;</small>`}</button>`});
-  h+=`</div>`;
+  h+=`</div><button class="alb-addbtn" onclick="albumModal(true)">+ Legg til bilder</button></div>`;
   const evs=ALL_EVENTS.filter(e=>e.year===a.year);
-  h+=`<div class="alb-strip">`;
-  evs.forEach(e=>{const n=cnt(e.id);h+=`<button class="${e.id===a.eid?'on':''}${n?'':' empty'}" onclick="albumEv('${e.id}')">${esc(albumLabel(e))}<small>${esc(e.title||e.q)}${n?" · "+n:""}</small></button>`});
-  h+=`</div>`;
-  const newForm=`<div class="alb-newform"><div class="alb-add-t">Ny vinkveld i ${a.year}</div><div class="alb-add-row"><select id="an-q">${["Q1","Q2","Q3","Q4","Q1.5","Q2.5","Q3.5","Q4.5"].map(q=>`<option>${q}</option>`).join("")}</select><select id="an-host"><option value="TBD">Vert ikke valgt</option>${MEMBERS.map(m=>`<option value="${m.short}">${m.short}</option>`).join("")}</select><input id="an-title" type="text" placeholder="Navn (valgfritt)"><button class="ph-add" onclick="albumNewEvent()">Opprett</button></div><span id="an-status" class="ph-err"></span></div>`;
   if(!evs.length){
-    const qs=["Q1","Q2","Q3","Q4","Q1.5","Q2.5","Q3.5","Q4.5"];
-    h+=`<div class="alb-spread"><div class="alb-none">Ingen bilder fra ${a.year} ennå.</div><div class="alb-add"><div class="alb-add-t">Legg til bilder på</div><div class="alb-add-row"><select disabled><option>${a.year}</option></select><select id="an-q">${qs.map(q=>`<option>${q}</option>`).join("")}</select><select id="an-host"><option value="TBD">Vert ikke valgt</option>${MEMBERS.map(m=>`<option value="${m.short}">Vert: ${m.short}</option>`).join("")}</select><label class="ph-add">+ Velg bilder<input type="file" accept="image/*" multiple onchange="albumUploadNew(this)" hidden></label></div><div class="ph-status">Velg kvartal og vert, så opprettes vinkvelden når du legger til bilder.</div></div></div></section>`;
-    el.innerHTML=h;return;
-  }
-  const cur=ALL_EVENTS.find(e=>e.id===a.eid)||evs[0],items=a.all[cur.id]||[],ev=getEv(cur.id),det=eventDetails[cur.id]||{};
-  const title=ev.title||ev.q,date=det.date||ev.date||"";
-  h+=`<div class="alb-spread" id="alb-spread"><div class="alb-head"><button class="alb-arr" onclick="albumStep(-1)" aria-label="Forrige">‹</button><div class="alb-title"><div class="alb-q">${esc(title)} <span>${cur.year}</span></div><div class="alb-sub">${ev.host&&ev.host!=="TBD"?"Vert "+esc(ev.host)+" · ":""}${esc(date)} · ${items.length} bilder</div></div><button class="alb-arr" onclick="albumStep(1)" aria-label="Neste">›</button></div>`;
-  if(items.length){
-    h+=`<div class="alb-mosaic">`;
-    items.forEach((it,i)=>{h+=`<button class="alb-ph${i===0?' big':''}" onclick="lbOpen('${cur.id}',${i})"><img loading="${i<6?'eager':'lazy'}" src="${PHOTO_API}/img/${encodeURIComponent(it.key)}" alt=""></button>`});
+    h+=`<div class="alb-spread"><div class="alb-none">Ingen bilder fra ${a.year} ennå. Trykk «Legg til bilder» for å starte.</div></div>`;
+  }else{
+    h+=`<div class="alb-strip">`;
+    evs.forEach(e=>{const n=cnt(e.id);h+=`<button class="${e.id===a.eid?'on':''}${n?'':' empty'}" onclick="albumEv('${e.id}')">${esc(albumLabel(e))}<small>${esc(e.title||e.q)}${n?" · "+n:""}</small></button>`});
     h+=`</div>`;
-  }else h+=`<div class="alb-none">Ingen bilder fra denne kvelden ennå.</div>`;
-  const busy=window._photoBusy[cur.id];
-  h+=`<div class="alb-add"><div class="alb-add-t">Legg til bilder på</div><div class="alb-add-row"><select onchange="albumYear(parseInt(this.value))">${years.map(y=>`<option value="${y}"${y===a.year?" selected":""}>${y}</option>`).join("")}</select><select onchange="albumEv(this.value)">${evs.map(e=>`<option value="${e.id}"${e.id===a.eid?" selected":""}>${esc(albumLabel(e))} · ${esc(e.title||e.q)}</option>`).join("")}</select><label class="ph-add">+ Velg bilder<input type="file" accept="image/*" multiple onchange="albumUpload('${cur.id}',this)" hidden></label></div>${busy?`<div class="ph-status">${busy.done<busy.total?`Laster opp ${busy.done+1} av ${busy.total}...`:busy.err?`<span class="ph-err">${esc(busy.err)}</span>`:"Ferdig"}</div>`:""}</div>`;
-  h+=`<button class="alb-addev" onclick="albumNewToggle()">${a.showNew?"Avbryt":"+ Mangler en vinkveld? Opprett i "+a.year}</button>${a.showNew?newForm:""}`;
-  h+=`</div></section>`;
+    const cur=ALL_EVENTS.find(e=>e.id===a.eid)||evs[0],items=a.all[cur.id]||[],ev=getEv(cur.id),det=eventDetails[cur.id]||{};
+    const title=ev.title||ev.q,date=det.date||ev.date||"";
+    h+=`<div class="alb-spread" id="alb-spread"><div class="alb-head"><button class="alb-arr" onclick="albumStep(-1)" aria-label="Forrige">‹</button><div class="alb-title"><div class="alb-q">${esc(title)} <span>${cur.year}</span></div><div class="alb-sub">${ev.host&&ev.host!=="TBD"?"Vert "+esc(ev.host)+" · ":""}${esc(date)} · ${items.length} bilder</div></div><button class="alb-arr" onclick="albumStep(1)" aria-label="Neste">›</button></div>`;
+    if(items.length){
+      h+=`<div class="alb-mosaic">`;
+      items.forEach((it,i)=>{h+=`<button class="alb-ph${i===0?' big':''}" onclick="lbOpen('${cur.id}',${i})"><img loading="${i<6?'eager':'lazy'}" src="${PHOTO_API}/img/${encodeURIComponent(it.key)}" alt=""></button>`});
+      h+=`</div>`;
+    }else h+=`<div class="alb-none">Ingen bilder fra denne kvelden ennå.</div>`;
+    const busy=window._photoBusy[cur.id];
+    if(busy)h+=`<div class="ph-status">${busy.done<busy.total?`Laster opp ${busy.done+1} av ${busy.total}...`:busy.err?`<span class="ph-err">${esc(busy.err)}</span>`:"Ferdig"}</div>`;
+    h+=`</div>`;
+  }
+  h+=`</section>`;
+  const m=a.modal;
+  if(m){
+    const mevs=ALL_EVENTS.filter(e=>e.year===m.year);
+    h+=`<div class="alb-modal"><div class="alb-modal-bg" onclick="albumModal(false)"></div><div class="alb-modal-box"><button class="alb-modal-x" onclick="albumModal(false)">✕</button><div class="alb-modal-t">Legg til bilder</div>`;
+    h+=`<label>Velg år<select onchange="albumModalSet('year',this.value)">${years.map(y=>`<option value="${y}"${y===m.year?" selected":""}>${y}</option>`).join("")}</select></label>`;
+    h+=`<label>Hvem var vert?<select onchange="albumModalSet('eid',this.value)">${mevs.map(e=>`<option value="${e.id}"${e.id===m.eid?" selected":""}>${esc(albumLabel(e))} · ${esc(e.title||e.q)}</option>`).join("")}<option value="new"${m.eid==="new"?" selected":""}>+ Ny vinkveld</option></select></label>`;
+    if(m.eid==="new"){
+      h+=`<label>Kvartal<select onchange="albumModalSet('q',this.value)">${ALB_QS.map(q=>`<option${q===m.q?" selected":""}>${q}</option>`).join("")}</select></label>`;
+      h+=`<label>Vert<select onchange="albumModalSet('host',this.value)"><option value="TBD">Ikke valgt</option>${MEMBERS.map(x=>`<option value="${x.short}"${x.short===m.host?" selected":""}>${x.short}</option>`).join("")}</select></label>`;
+    }
+    h+=`<label class="alb-pick">Velg bilder fra telefonen<input type="file" accept="image/*" multiple onchange="albumModalUpload(this)" hidden></label></div></div>`;
+  }
   el.innerHTML=h;
-  const sp=document.getElementById("alb-spread");let x0=null;
-  sp.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
-  sp.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>70)albumStep(dx<0?1:-1)});
+  const sp=document.getElementById("alb-spread");
+  if(sp){let x0=null;
+    sp.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
+    sp.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>70)albumStep(dx<0?1:-1)});}
 }
 async function albumUploadNew(input){
   const a=window._alb,q=document.getElementById("an-q").value,host=document.getElementById("an-host").value;
