@@ -1,7 +1,7 @@
 {
   "name": "Garvesyregutta",
   "short_name": "Garvesyregutta",
-  "description": "Vedtekter, vin og venner siden 2024",
+  "description": "Venner, vin og vedtekter siden 2024",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

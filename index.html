@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Garvesyregutta">
-<meta name="description" content="Vedtekter, vin og venner siden 2024">
+<meta name="description" content="Venner, vin og vedtekter siden 2024">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -1271,7 +1271,7 @@ function render(){
 
 function renderHjem(){
   const cy=new Date().getFullYear(),cq=Math.ceil((new Date().getMonth()+1)/3);
-  let h=`<div class="hero"><div class="hero-bg-image"></div><img class="hero-seal" src="logo-seal.png" alt=""><h1 class="hero-title hero-title-img"><img class="hero-wordmark" src="wordmark.png" alt="Garvesyregutta"></h1><p class="hero-tagline">Vedtekter, vin og venner siden 2024</p><div class="hero-meta"><span class="hero-meta-item"><strong>${MEMBERS.length}</strong> MEDLEMMER</span><span class="hero-meta-divider"></span><span class="hero-meta-item">EST. <strong>MMXXIV</strong></span></div></div>`;
+  let h=`<div class="hero"><div class="hero-bg-image"></div><img class="hero-seal" src="logo-seal.png" alt=""><h1 class="hero-title hero-title-img"><img class="hero-wordmark" src="wordmark.png" alt="Garvesyregutta"></h1><p class="hero-tagline">Venner, vin og vedtekter siden 2024</p><div class="hero-meta"><span class="hero-meta-item"><strong>${MEMBERS.length}</strong> MEDLEMMER</span><span class="hero-meta-divider"></span><span class="hero-meta-item">EST. <strong>MMXXIV</strong></span></div></div>`;
   h+=nextEventHtml();
   h+=`<section class="section" style="padding-top:28px;padding-bottom:0"><div class="polet-teaser"><div><div class="sec-eyebrow">Vinmonopolet</div><div class="pt-title">Slipp og gode kjøp</div><p>Se hva som kommer på Polet og finn beste kjøp per drue.</p></div><div class="pt-btns"><button class="next-btn" onclick="goPoletSlipp()">Nye slipp</button><button class="pt-alt" onclick="nav('polet')">Beste kjøp per drue</button><a href="https://www.vinmonopolet.no/lanseringer" target="_blank" rel="noopener">Lanseringsplan ↗</a><a href="https://spritjakt.no/" target="_blank" rel="noopener">Spritjakt: pris i sanntid ↗</a></div></div></section>`;
   h+=`<section class="section" style="padding-top:24px"><div class="sec-eyebrow">Kalender</div><h2 class="sec-title">Kommende vinkvelder</h2><p class="sec-sub">Trykk på en vinkveld for detaljer og oppmøte</p>`;
